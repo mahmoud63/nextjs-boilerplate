@@ -13,6 +13,8 @@ import {
   recordId,
 } from "@/lib/nutrition/validate";
 import type { BodyEntry } from "@/lib/nutrition/fields";
+import { eatPlan, PlanError } from "@/lib/nutrition/planStore";
+import { planRef } from "@/lib/nutrition/plans";
 import { diary, writeTarget } from "@/lib/nutrition/diary";
 
 class InputError extends Error {}
@@ -24,7 +26,10 @@ async function authenticated<T>(fn: (userId: string) => Promise<T>) {
   } catch (error) {
     return {
       ok: false as const,
-      error: error instanceof InputError ? error.message : "Couldn’t access your data. Try again.",
+      error:
+        error instanceof InputError || error instanceof PlanError
+          ? error.message
+          : "Couldn’t access your data. Try again.",
     };
   }
 }
@@ -77,10 +82,20 @@ export async function setTarget(input: unknown) {
     if (!parsed.success) throw new InputError("Use a positive whole number of calories.");
     const { day } = parsed.data;
     await prisma.$transaction((tx) => writeTarget(tx, userId, parsed.data));
+    revalidatePath("/history/stats");
     return diary(userId, day);
   });
 }
-export async function saveMeal(input: unknown) {
+export async function logPlannedMeal(day: string, ref: unknown) {
+  return authenticated(async (userId) => {
+    const date = daySchema.parse(day);
+    const entry = planRef.parse(ref);
+    await prisma.$transaction((tx) => eatPlan(tx, userId, date, entry), { timeout: 15000 });
+    revalidatePath("/history/stats");
+    return diary(userId, date);
+  });
+}
+export async function saveMeal(input: unknown, replacement?: unknown) {
   return authenticated(async (userId) => {
     const parsed = mealSchema.safeParse(input);
     if (!parsed.success)
@@ -92,16 +107,21 @@ export async function saveMeal(input: unknown) {
         Object.fromEntries(Object.entries(item).filter(([, value]) => value !== undefined)),
       ),
     };
-    if (id) {
+    if (replacement !== undefined) {
+      const ref = planRef.parse(replacement);
+      await prisma.$transaction((tx) => eatPlan(tx, userId, meal.day, ref, meal), { timeout: 15000 });
+    } else if (id) {
       const result = await prisma.meal.updateMany({ where: { id, userId, day: meal.day }, data });
       if (!result.count) throw new InputError("This meal is no longer available.");
     } else await prisma.meal.create({ data: { ...data, userId } });
+    revalidatePath("/history/stats");
     return diary(userId, meal.day);
   });
 }
 export async function removeMeal(id: string, day: string) {
   return authenticated(async (userId) => {
     await prisma.meal.deleteMany({ where: { userId, id: recordId.parse(id), day: daySchema.parse(day) } });
+    revalidatePath("/history/stats");
     return diary(userId, day);
   });
 }
@@ -128,11 +148,13 @@ export async function saveReport(input: unknown, id?: string) {
       ? await prisma.bodyReport.update({ where: { userId, id }, data, select: { id: true } })
       : await prisma.bodyReport.create({ data: { userId, ...data }, select: { id: true } });
     revalidatePath("/nutrition");
+    revalidatePath("/history/stats");
     return { ...data, id: saved.id } satisfies BodyEntry;
   });
 }
 export async function removeReport(id: string) {
   return authenticated(async (userId) => {
+    revalidatePath("/history/stats");
     await prisma.bodyReport.deleteMany({ where: { userId, id: recordId.parse(id) } });
     revalidatePath("/nutrition");
     return true;

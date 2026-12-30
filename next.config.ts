@@ -5,10 +5,14 @@ const withPWA = withPWAInit({
   dest: "public",
   disable: process.env.NODE_ENV === "development",
   register: true,
-  // Never replay a trainee page from the service worker after disconnection.
+  // Fetch private plans, progress and coach relationships from the server.
   workboxOptions: {
     runtimeCaching: [
-      { urlPattern: ({ url }) => /^\/coaching(?:\/|$)/.test(url.pathname), handler: "NetworkOnly" },
+      {
+        urlPattern: ({ url }) =>
+          /^\/(?:coaching|nutrition|history|admin|settings)(?:\/|$)/.test(url.pathname),
+        handler: "NetworkOnly",
+      },
       ...runtimeCaching,
     ],
   },

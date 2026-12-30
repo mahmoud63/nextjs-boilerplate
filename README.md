@@ -13,9 +13,24 @@ The Prisma models use MongoDB's built-in document IDs to enforce one invite per 
 
 Run `npm run test:coaching` for the connection, data sharing, routine copying and target checks.
 
+## Weekly meal planning
+
+Go to **Nutrition → Week plan** and choose yourself or a connected trainee. A coach can also start from **Coaching → Meals → Plan meals**. Pick a day, enter the meal and its calories, then select any additional days in that Monday–Sunday week. Copy a schedule to an empty following week. Each copy is editable independently. A coach can change their own unlogged assignments while connected. The owner can manage the entire plan. Disconnecting leaves the schedule with its owner.
+
+Only the person eating can use **Calories → Mark eaten** or **Swap meal**. A swap accepts a photo or manual entry. The diary counts the saved food once. Removing that entry from the diary makes its planned slot available again. The new PlannedMeal collection uses the existing MongoDB connection.
+
+## Progress and navigation
+
+Use the profile avatar to open **History** or **Strength & weight stats**. The five main destinations are Training, Routines, Nutrition, Explore and Coaching. In **Administration → Users**, expand or collapse coaches to show their trainees, including nested teams.
+
+- Compare 4, 8 or 12 weeks ending today. [Training volume](https://pmc.ncbi.nlm.nih.gov/articles/PMC4215195/) sums external weight times repetitions. Strength tracks the highest weekly [Epley estimate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7739658/) for sets of 2–10 reps or the recorded weight for a single. Higher reps contribute to volume only. Sets can differ in effort, so these are estimates. Skipped workouts and timed or known bodyweight movements do not contribute to weighted totals.
+- To reduce the effect of [day-to-day fluctuations](https://pmc.ncbi.nlm.nih.gov/articles/PMC7192384/), each weekly average uses the last weigh-in per day, falling back to the latest InBody measurement that day. Calorie averages include only days with saved meals, which may include partial days. Goal differences use days with both meals and a target.
+
+Run `npm run test:planning` to check plan validation, coaching permissions, diary logging, progress calculations and the admin tree.
+
 ## Training reports
 
-Open **History → Training report** to review the last 4, 8 or 12 weeks. The report uses the Google key and models configured in Settings. Generation is on demand. The server sends exercise names, target muscles, current targets, logged dates, reps, loads, durations, distances, unlogged planned movements, training goal and computed progression options. Account information, photos, notes and body measurements are excluded. The newest validated report replaces the previous one. Resetting the training cycle preserves history. Wiping workout history removes the report.
+Open **Profile → History → Training report** to review the last 4, 8 or 12 weeks. The report uses the Google key and models configured in Settings. Generation is on demand. The server sends exercise names, target muscles, current targets, logged dates, reps, loads, durations, distances, unlogged planned movements, training goal and computed progression options. Account information, photos, notes and body measurements are excluded. The newest validated report replaces the previous one. Resetting the training cycle preserves history. Wiping workout history removes the report.
 
 The app matches historical logs by exercise name. Conflicting prescriptions or unrecognized movements are marked for review. One session is a baseline. The two most recent sessions must be on different UTC dates in the past three weeks with consistent loads and complete set counts for a load change. A fixed target requires an extra rep per set, and ranges require the top of the range. Increases use half-kilogram steps capped at 5%. These conservative app rules are informed by [ACSM progression guidance](https://pubmed.ncbi.nlm.nih.gov/11828249/). Compare performance within each exercise and review the suggestions before using them.
 

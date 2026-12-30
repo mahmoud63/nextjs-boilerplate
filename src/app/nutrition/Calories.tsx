@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, ArrowLeft, PenLine, Utensils, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  ArrowLeft,
+  PenLine,
+  Check,
+  Camera,
+  Utensils,
+  Trash2,
+} from "lucide-react";
 import { Button, PendingBars, Field } from "@/components/ui";
 import {
   categories,
@@ -14,25 +24,38 @@ import {
   type GeminiOptions,
   type Meal,
 } from "@/lib/nutrition/fields";
-import { getDiary, removeMeal, saveMeal, setTarget } from "./actions";
+import type { PlanEntry } from "@/lib/nutrition/plans";
+import s from "./planner.module.css";
+import { logPlannedMeal, getDiary, removeMeal, saveMeal, setTarget } from "./actions";
 import ScanPhoto from "./ScanPhoto";
 
 const macros = ["protein", "carbs", "fat"] as const;
 const format = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 type Props = {
   options: GeminiOptions;
+  planDay: (day: string) => void;
   selected: string;
   setSelected: (day: string) => void;
   suggested: number | null;
   clearSuggestion: () => void;
 };
 
-export default function Calories({ options, selected, setSelected, suggested, clearSuggestion }: Props) {
+export default function Calories({
+  planDay,
+  options,
+  selected,
+  setSelected,
+  suggested,
+  clearSuggestion,
+}: Props) {
   const [day] = useState(() => selected || localDay());
   const [data, setData] = useState<Diary | null>(null);
   const [goal, setGoal] = useState(suggested != null);
   const [editing, setEditing] = useState<Meal | "new" | null>(null);
-  function openEditor(meal: Meal | "new" | null) {
+  const [replacement, setReplacement] = useState<PlanEntry | null>(null);
+  function openEditor(meal: Meal | "new" | null, swap: PlanEntry | null = null) {
+    setReplacement(swap);
+    setError("");
     setEditing(meal);
     window.scrollTo(0, 0);
   }
@@ -67,7 +90,7 @@ export default function Calories({ options, selected, setSelected, suggested, cl
         return;
       }
       setData(result.data);
-      openEditor(null);
+      if (editing) openEditor(null);
       setGoal(false);
       clearSuggestion();
     } catch {
@@ -97,6 +120,7 @@ export default function Calories({ options, selected, setSelected, suggested, cl
       <MealEditor
         day={day}
         options={options}
+        replacement={replacement}
         meal={editing === "new" ? null : editing}
         busy={busy}
         error={error}
@@ -305,7 +329,75 @@ export default function Calories({ options, selected, setSelected, suggested, cl
             Add meal
           </Button>
         </div>
-        {!data.meals.length && (
+
+        {error && !goal && (
+          <div role="alert">
+            {error}{" "}
+            <button
+              className="nut-action"
+              onClick={() => {
+                setError("");
+                setData(null);
+                setRetry((n) => n + 1);
+              }}
+            >
+              Reload diary
+            </button>
+          </div>
+        )}
+        <div className={s.summary}>
+          <span>
+            {data.planned.length
+              ? data.planned.filter((p) => p.logged).length +
+                " of " +
+                data.planned.length +
+                " planned meals logged"
+              : "No meals planned"}
+          </span>
+          <button className="nut-action" disabled={busy} onClick={() => planDay(day)}>
+            Plan week <ChevronRight size={15} />
+          </button>
+        </div>
+        {categories
+          .flatMap((c) => data.planned.filter((p) => !p.logged && p.category === c))
+          .map((p) => (
+            <div key={p.id} className={s.item}>
+              <div>
+                <small>
+                  {p.category} · {p.fromCoach ? "Coach’s plan" : "Planned"}
+                </small>
+                <strong>{p.name}</strong>
+                <p>
+                  {[p.portion, p.protein != null ? format(p.protein) + " g protein" : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <b>{format(p.calories)} kcal</b>
+              <div className={s.tools}>
+                <Button
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => void update(() => logPlannedMeal(day, { id: p.id, revision: p.revision }))}
+                  icon={<Check size={16} />}
+                >
+                  Mark eaten
+                </Button>
+                <button
+                  className="nut-action"
+                  disabled={busy}
+                  onClick={() => {
+                    openEditor("new", p);
+                    setGoal(false);
+                    clearSuggestion();
+                  }}
+                >
+                  <Camera size={17} /> Swap meal
+                </button>
+              </div>
+            </div>
+          ))}
+        {!data.meals.length && !data.planned.length && (
           <div className="nut-empty">
             <Utensils size={32} />
             <h3>Your first meal</h3>
@@ -328,7 +420,14 @@ export default function Calories({ options, selected, setSelected, suggested, cl
                 }}
               >
                 <span>
-                  <small>{meal.category}</small>
+                  <small>
+                    {meal.category}
+                    {data.planned.find((p) => p.id === meal.id)?.actual
+                      ? " · Changed from plan"
+                      : data.planned.some((p) => p.id === meal.id)
+                        ? " · Logged from plan"
+                        : ""}
+                  </small>
                   <strong>{meal.items.map((i) => i.name).join(", ")}</strong>
                   <small>
                     {meal.items
@@ -360,6 +459,7 @@ function draft(food?: Food): Draft {
 }
 
 function MealEditor({
+  replacement,
   meal,
   options,
   day,
@@ -369,6 +469,7 @@ function MealEditor({
   update,
 }: {
   meal: Meal | null;
+  replacement: PlanEntry | null;
   options: GeminiOptions;
   day: string;
   busy: boolean;
@@ -390,7 +491,12 @@ function MealEditor({
       calories: Number(item.calories),
       ...Object.fromEntries(macros.filter((k) => item[k] !== "").map((k) => [k, Number(item[k])])),
     }));
-    void update(() => saveMeal({ id: meal?.id, day, category, items: foods, note }));
+    void update(() =>
+      saveMeal(
+        { id: meal?.id, day, category, items: foods, note },
+        replacement ? { id: replacement.id, revision: replacement.revision } : undefined,
+      ),
+    );
   }
   return (
     <>
@@ -399,7 +505,13 @@ function MealEditor({
       </button>
       <div className="nutrition-layout">
         <section>
-          <h2 className="subhead">{meal ? "Edit meal" : "Add meal"}</h2>
+          <h2 className="subhead">{meal ? "Edit meal" : replacement ? "Swap meal" : "Add meal"}</h2>
+          {replacement && (
+            <p className="nut-copy">
+              Instead of {replacement.name}, log what you ate. Take a photo or enter the food below. Only the
+              replacement counts.
+            </p>
+          )}
           <ScanPhoto
             options={options}
             kind="meal"
@@ -423,7 +535,7 @@ function MealEditor({
         >
           <label className="nut-label">
             Meal
-            <select name="category" defaultValue={meal?.category ?? "Breakfast"}>
+            <select name="category" defaultValue={meal?.category ?? replacement?.category ?? "Breakfast"}>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
               ))}

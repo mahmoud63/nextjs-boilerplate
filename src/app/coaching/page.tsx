@@ -96,7 +96,7 @@ export default async function CoachingPage() {
               <strong className="text-xl">{displayName(connection.coach)}</strong>
               <p>
                 {connection.coach.isActive
-                  ? "Your coach can view your training, meals and InBody results, assign routines and change calorie targets."
+                  ? "Your coach can view your training, meals and InBody results, plan meals, assign routines and change calorie targets."
                   : "Sharing is paused while this coach is inactive."}
               </p>
               {assigned ? (

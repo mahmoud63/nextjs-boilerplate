@@ -137,6 +137,7 @@ export type Food = {
 };
 export type Meal = { id: string; category: string; day: string; items: Food[]; note: string };
 export type Diary = {
+  planned: import("./plans").PlanEntry[];
   meals: Meal[];
   target: number | null;
   singleDay: boolean;
@@ -148,8 +149,7 @@ export function shiftDay(day: string, offset: number) {
   date.setUTCDate(date.getUTCDate() + offset);
   return date.toISOString().slice(0, 10);
 }
-export function localDay() {
-  const now = new Date();
+export function localDay(now=new Date()) {
   return [
     now.getFullYear(),
     String(now.getMonth() + 1).padStart(2, "0"),

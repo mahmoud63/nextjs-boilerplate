@@ -51,6 +51,7 @@ type WorkoutHistory = {
 };
 
 export default function HistoryManager({
+  initialView,
   initialLogs,
   completedSessionIds,
   userHeight,
@@ -59,6 +60,7 @@ export default function HistoryManager({
   workoutHistory = [],
   profiles = [],
 }: {
+  initialView: "training" | "body";
   initialLogs: WeightLog[];
   userHeight: number;
   cycleStats: { completed: number; skipped: number; remaining: number } | null;
@@ -67,7 +69,7 @@ export default function HistoryManager({
   workoutHistory?: WorkoutHistory[];
   profiles?: { id: string; name: string; routineDays: { id: string; dayName: string }[] }[];
 }) {
-  const [view, setView] = useState<"training" | "body">("training");
+  const [view, setView] = useState<"training" | "body">(initialView);
   const [isPending, startTransition] = useTransition();
   const [expandedSessions, setExpandedSessions] = useState<Record<string, boolean>>({});
 
@@ -170,9 +172,12 @@ export default function HistoryManager({
         title="History"
         eyebrow="Your progress"
         right={
-          <ButtonLink href="/history/report" variant="secondary" icon={<ChartNoAxesCombined size={17} />}>
-            Training report
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/history/stats">View stats</ButtonLink>
+            <ButtonLink href="/history/report" variant="secondary" icon={<ChartNoAxesCombined size={17} />}>
+              Training report
+            </ButtonLink>
+          </div>
         }
       />
       <Tabs
@@ -181,7 +186,10 @@ export default function HistoryManager({
           { value: "body", label: "Body weight" },
         ]}
         value={view}
-        onChange={setView}
+        onChange={(next) => {
+          setView(next);
+          window.history.replaceState(null, "", next === "body" ? "/history?view=body" : "/history");
+        }}
       />
       {view === "training" ? (
         <div className="progress-grid">

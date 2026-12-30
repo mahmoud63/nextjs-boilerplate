@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   return (
     <div className="settings-page animate-rise">
       <PageTitle
-        title="Settings"
+        title="Profile"
         eyebrow="Account"
         right={
           <form action={async () => {
@@ -56,6 +56,8 @@ export default async function SettingsPage() {
 
 
 
+      <Link className="account-link" href="/history">History <ChevronRight size={16} /></Link>
+      <Link className="account-link" href="/history/stats">Strength &amp; weight stats <ChevronRight size={16} /></Link>
       {user.email === 'mahmoudk63@gmail.com' && (
         <Link
           href="/admin"

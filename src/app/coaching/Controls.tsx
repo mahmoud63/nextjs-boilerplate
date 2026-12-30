@@ -196,7 +196,7 @@ export function Join() {
             meals, calorie targets and InBody measurements.
           </p>
           <p>
-            They can add routines, start a new cycle and edit your calorie targets. Your meal notes, device
+            They can plan meals, add routines, start a new cycle and edit your calorie targets. Your meal notes, device
             details and API key stay private.
           </p>
           <p>You can have one coach at a time. Disconnect here to stop future access.</p>

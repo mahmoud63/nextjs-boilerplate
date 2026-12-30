@@ -1470,7 +1470,7 @@ export async function getAdminData() {
 
   const users = await prisma.user.findMany({
     orderBy: { email: 'asc' },
-    select: { id: true, email: true, name: true, isActive: true, gender: true, height: true }
+    select: { id: true, email: true, name: true, isActive: true, gender: true, height: true, coachLink: {select: {coachId: true}} }
   });
 
   const marketplace = await prisma.marketplaceProfile.findMany({

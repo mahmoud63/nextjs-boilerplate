@@ -1,0 +1,55 @@
+.tree {
+  border-top: 1px solid var(--line);
+}
+.item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 2px;
+  overflow-wrap: anywhere;
+}
+.branch {
+  color: var(--fg-dim);
+  flex: none;
+}
+.item > div {
+  flex: 1;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  min-height: 34px;
+}
+.parent {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-bottom: 5px;
+}
+.parent b {
+  color: var(--fg);
+}
+.item button[title] {
+  min-width: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .item {
+    gap: 6px;
+  }
+  .item > div > div:last-child {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .item button[title] {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}

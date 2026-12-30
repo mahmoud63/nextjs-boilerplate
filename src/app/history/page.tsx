@@ -9,7 +9,7 @@ import {
 import { getTrainingCycle } from "@/lib/trainingCycle";
 import HistoryManager from "./HistoryManager";
 
-export default async function HistoryPage() {
+export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -31,6 +31,7 @@ export default async function HistoryPage() {
   return (
     <div className="animate-rise">
       <HistoryManager
+        initialView={(await searchParams).view === "body" ? "body" : "training"}
         initialLogs={weight.data ?? []}
         userHeight={user.height}
         cycleStats={stats}

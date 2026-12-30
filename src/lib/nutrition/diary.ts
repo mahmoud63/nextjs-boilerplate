@@ -1,10 +1,11 @@
 import type { Prisma } from "@prisma/client";
+import { toEntry } from "./planStore";
 import prisma from "../db";
 import { shiftDay, targetForDay, sumCalories, type Food, type Diary } from "./fields";
 
 export async function diary(userId: string, day: string): Promise<Diary> {
   const since = shiftDay(day, -6);
-  const [targets, entries] = await Promise.all([
+  const [targets, entries, plans] = await Promise.all([
     prisma.calorieTarget.findMany({
       where: { userId, day: { lte: day }, OR: [{ singleDay: false }, { day: { gte: since } }] },
       orderBy: { day: "desc" },
@@ -14,10 +15,12 @@ export async function diary(userId: string, day: string): Promise<Diary> {
       orderBy: { createdAt: "asc" },
       select: { id: true, day: true, category: true, items: true, note: true },
     }),
+    prisma.plannedMeal.findMany({ where: { userId, day }, orderBy: { id: "asc" } }),
   ]);
   const meals = entries.map((entry) => ({ ...entry, items: entry.items as Food[] }));
   const active = targetForDay(targets, day);
   return {
+    planned: plans.map((p) => toEntry(p, meals.find((m) => m.id === p.id)?.items)),
     target: active?.calories ?? null,
     singleDay: active?.singleDay ?? false,
     meals: meals.filter((m) => m.day === day),

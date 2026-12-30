@@ -279,6 +279,7 @@ export async function Meals({ userId, name, day, connection }: Member & { day: s
               (log.singleDay ? " · One-day target" : "")
             : "No target set for this day"}
         </p>
+        <Link href={"/nutrition?view=plan&link="+connection.link+"&day="+day} className="nut-action">Plan meals for {name} <ArrowRight size={16}/></Link>
         <div className={s.week}>
           {log.days.map((d) => (
             <Link
@@ -319,6 +320,7 @@ export async function Meals({ userId, name, day, connection }: Member & { day: s
             <span />
           )}
         </div>
+        {log.planned.length>0&&<p>{log.planned.filter(m=>m.logged).length} of {log.planned.length} planned meals logged · {sumCalories(log.planned)} kcal planned</p>}
         {!log.meals.length && <p className={s.empty}>No meals logged for this date.</p>}
         {log.meals.map((m, i) => (
           <div key={i} className={s.line}>

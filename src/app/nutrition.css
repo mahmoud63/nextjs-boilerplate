@@ -6,12 +6,6 @@
 @media (min-width: 801px) and (max-width: 1150px) {
   .workout-nav svg { display:none; }
 }
-@media (max-width: 920px) {
-  .workout-nav a[href="/settings"] {display:none}
-}
-@media(max-width: 420px) {
-  .workout-nav a {font-size:10px;}
-}
 .nutrition {font-variant-numeric:tabular-nums; min-width:0}
 .nutrition :where(input, select,textarea) { min-width:0; font-size:16px; }
 .nutrition :where(button, a, summary):focus-visible,.photo-select:focus-within { outline:2px solid var(--accent);outline-offset:3px }

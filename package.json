@@ -10,7 +10,8 @@
     "lint": "eslint",
     "test:nutrition": "tsc tests/nutrition.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/nutrition-tests && node --test .next/nutrition-tests/tests/nutrition.test.js",
     "test:training": "tsc tests/training.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/training-tests && node --test .next/training-tests/tests/training.test.js",
-    "test:coaching": "tsc tests/coaching.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/coaching-tests && node --test .next/coaching-tests/tests/coaching.test.js"
+    "test:coaching": "tsc tests/coaching.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/coaching-tests && node --test .next/coaching-tests/tests/coaching.test.js",
+    "test:planning": "tsc tests/planning.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/planning-tests && node --test .next/planning-tests/tests/planning.test.js"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

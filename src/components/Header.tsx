@@ -11,7 +11,7 @@ async function Profile() {
   const name = user?.name || user?.email || "";
   const initials = name.split("@")[0].trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("");
   return (
-    <Link href="/settings" aria-label="Account settings" className="athlete-avatar">
+    <Link href="/settings" aria-label="Profile and history" title="Profile and history" className="athlete-avatar">
       {user?.profilePicUrl && (process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL_OIDC_TOKEN) ? (
         <img src={"/api/blob?url=" + encodeURIComponent(user.profilePicUrl)} alt="" />
       ) : initials || <UserRound size={18} />}

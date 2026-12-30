@@ -2,16 +2,14 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, Utensils, Layers3, Compass, ChartNoAxesCombined, UsersRound, Settings2 } from "lucide-react";
+import { Dumbbell, Utensils, Layers3, Compass, UsersRound } from "lucide-react";
 
 const destinations = [
   { href: "/", label: "Training", icon: Dumbbell, child: "/exercise/" },
   { href: "/routines", label: "Routines", icon: Layers3, child: "/studio" },
   { href: "/nutrition", label: "Nutrition", icon: Utensils },
   { href: "/marketplace", label: "Explore", icon: Compass },
-  { href: "/history", label: "History", icon: ChartNoAxesCombined, child: "/history/" },
   { href: "/coaching", label: "Coaching", icon: UsersRound, child: "/coaching/" },
-  { href: "/settings", label: "Settings", icon: Settings2, child: "/admin" },
 ];
 
 function Pending() {
