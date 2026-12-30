@@ -17,7 +17,7 @@ const FEATURES = [
   },
   {
     icon: Calendar,
-    title: "Day-by-day config",
+    title: "Training schedule",
     body: "Design exact training days, assign exercises, or mark rest days. A structured cycle that fits the week you actually have.",
   },
   {
@@ -37,7 +37,7 @@ export default function AboutPage() {
         <ChevronLeft size={14} /> Back
       </Link>
 
-      <PageTitle title="Beast Tracker" eyebrow="System guide" />
+      <PageTitle title="Beast Tracker" eyebrow="App guide" />
 
       <p className="text-body text-fg-muted leading-relaxed">
         A self-tracking workout companion. Craft customisable schedules, log every
@@ -47,17 +47,15 @@ export default function AboutPage() {
       <div className="pt-1">
         <p className="text-eyebrow uppercase text-fg-dim">Core features</p>
 
-        <div className="mt-3 space-y-2">
-          {FEATURES.map((feature, idx) => {
+        <div className="mt-5 about-features">
+          {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
               <Card key={feature.title}>
                 <div className="flex items-start gap-3">
-                  <span className="font-mono tnum text-data-sm text-fg-dim pt-0.5 shrink-0">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
+
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 text-eyebrow uppercase text-fg">
+                    <p className="flex items-center gap-2 font-bold text-lg">
                       <Icon size={14} className="text-fg-dim shrink-0" />
                       {feature.title}
                     </p>

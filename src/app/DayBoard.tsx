@@ -1,221 +1,143 @@
-import { getTodaySession, getRoutineDay } from "@/app/actions";
-import { Check, ChevronRight, FastForward } from "lucide-react";
+import Link from "next/link";
+import type { ExerciseConfig, RoutineDay } from "@prisma/client";
+import { Check, ChevronRight, Dumbbell, Layers3, Play, NotebookText, ChevronDown } from "lucide-react";
 import SessionActionButtons from "@/components/SessionActionButtons";
 import RichText from "@/components/RichText";
-import {
-  ButtonLink,
-  Card,
-  EmptyState,
-  ListGroup,
-  ListRow,
-  Panel,
-} from "@/components/ui";
+import { ButtonLink, EmptyState } from "@/components/ui";
 
-/**
- * Everything on the dashboard that depends on which day is selected.
- *
- * Split out of page.tsx so the day strip can sit outside this boundary: the parent
- * wraps it in <Suspense key={day}>, and changing the key remounts the boundary so
- * its fallback streams while these queries run. Without the split, switching days
- * re-rendered the whole page and the user watched the previous day until the server
- * answered, with no indication anything was happening.
- */
-export default async function DayBoard({
-  day,
-  totalDays,
-}: {
-  day: number;
-  totalDays: number;
-}) {
-  const routineDayResult = await getRoutineDay(day);
-  const activeRoutine = routineDayResult.success ? routineDayResult.data : null;
+type Workout = RoutineDay & {
+  status: string;
+  exercises: (ExerciseConfig & { logged: number })[];
+};
 
-  if (!activeRoutine) {
-    return (
-      <EmptyState
-        title="Day not found"
-        message="This day hasn't been configured yet."
-        action={<ButtonLink href="/settings">Go to settings</ButtonLink>}
-      />
-    );
-  }
+function coverFor(day: Workout) {
+  if (day.isRestDay) return "conditioning";
+  if (/leg|lower|squat/i.test(day.dayName)) return "squat";
+  if (/pull|back/i.test(day.dayName)) return "train";
+  if (/cardio|run/i.test(day.dayName)) return "conditioning";
+  return ["lift", "barbell", "strength", "weights", "bench"][(day.dayNumber - 1) % 5];
+}
 
-  const sessionResult = await getTodaySession(activeRoutine.dayName);
-  const session = sessionResult.success ? sessionResult.data : null;
-
-  // Check completion states
-  const exerciseCompletion: Record<string, boolean> = {};
-  let allCompleted = false;
-  let virtualStatus: string | null = null;
-
-  if (session && !activeRoutine.isRestDay) {
-    let completedCount = 0;
-
-    // Extract virtual status
-    const statusLog = session.exercises.find(e => e.exerciseName.startsWith("SYSTEM_STATUS_"));
-    if (statusLog) {
-      virtualStatus = statusLog.exerciseName.replace("SYSTEM_STATUS_", "");
-    }
-
-    activeRoutine.exercises.forEach(ex => {
-      // Ignore virtual status logs in exercise completion check
-      const log = session.exercises.find(e => e.exerciseName === ex.name);
-      if (log && log.sets.length >= ex.sets) {
-        exerciseCompletion[ex.id] = true;
-        completedCount++;
-      } else {
-        exerciseCompletion[ex.id] = false;
-      }
-    });
-
-    if (completedCount === activeRoutine.exercises.length && activeRoutine.exercises.length > 0) {
-      allCompleted = true;
-    }
-  } else if (session && activeRoutine.isRestDay) {
-    const statusLog = session.exercises.find(e => e.exerciseName.startsWith("SYSTEM_STATUS_"));
-    if (statusLog) {
-      virtualStatus = statusLog.exerciseName.replace("SYSTEM_STATUS_", "");
-    }
-  }
-
-  const hasAnyProgress = session?.exercises && session.exercises.length > 0;
-  const isDayCompleted = virtualStatus === "COMPLETED" || allCompleted;
-  const isDaySkipped = virtualStatus === "SKIPPED";
-
-  // Ordered exercise list, so "the next one to do" is a position rather than a lookup.
-  const orderedExercises = activeRoutine.exerciseIds
-    .map((exId: string) => activeRoutine.exercises.find((e: any) => e.id === exId))
-    .filter(Boolean) as typeof activeRoutine.exercises;
-
-  const totalExercises = orderedExercises.length;
-  const doneExercises = orderedExercises.filter(ex => exerciseCompletion[ex.id]).length;
-  const remaining = Math.max(0, totalExercises - doneExercises);
-
-  // Exactly one row may be active — the first unfinished exercise. That row owns the
-  // screen's lime, which is why the Panel below stays monochrome.
-  const activeExerciseId = isDayCompleted || isDaySkipped
-    ? null
-    : orderedExercises.find(ex => !exerciseCompletion[ex.id])?.id ?? null;
+export default function DayBoard({ routine, totalDays }: { routine: Workout; totalDays: number }) {
+  const { dayName, dayNumber, isRestDay, exercises, status } = routine;
+  const next = status === "IDLE" && !isRestDay ? exercises.find((ex) => ex.logged < ex.sets) : undefined;
+  const complete = status === "COMPLETED";
+  const sets = exercises.reduce((total, ex) => total + (complete ? ex.logged : ex.sets), 0);
+  const movementCount = complete ? exercises.filter((ex) => ex.logged > 0).length : exercises.length;
+  const started = exercises.some((ex) => ex.logged > 0);
+  const done = exercises.filter((ex) => ex.logged >= ex.sets).length;
+  const exerciseUrl = (id: string) => "/exercise/" + id + "?dayName=" + encodeURIComponent(dayName);
 
   return (
-    <div className="flex flex-col space-y-4">
-      {activeRoutine.isRestDay ? (
-        <Panel
-          eyebrow={activeRoutine.dayName}
-          value="REST"
-          caption="Recovery day"
-          meta={
-            <div className="flex justify-between">
-              <span>DAY {activeRoutine.dayNumber} / {totalDays}</span>
-              <span>{isDayCompleted ? "LOGGED" : isDaySkipped ? "SKIPPED" : "OPEN"}</span>
-            </div>
-          }
-        />
-      ) : (
-        <Panel
-          eyebrow={activeRoutine.dayName}
-          value={remaining}
-          caption={remaining === 1 ? "Exercise left" : "Exercises left"}
-          progress={{ total: totalExercises, filled: doneExercises }}
-          meta={
-            <div className="flex justify-between">
-              <span>DAY {activeRoutine.dayNumber} / {totalDays}</span>
-              <span>{doneExercises}/{totalExercises} DONE</span>
-            </div>
-          }
-        />
-      )}
-
-      {activeRoutine.description && (
-        <details className="group border border-line bg-panel">
-          <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-eyebrow uppercase text-fg-dim hover:text-fg transition-colors">
-            Session brief
-            <ChevronRight size={14} className="transition-transform group-open:rotate-90" />
-          </summary>
-          <RichText
-            html={activeRoutine.description}
-            className="px-4 pb-4 text-body-sm leading-relaxed text-fg-muted border-t border-line pt-3"
-          />
-        </details>
-      )}
-
-      {isDayCompleted && (
-        <Card className="border-l-[3px] border-l-accent-fill">
-          <div className="flex items-center gap-3">
-            <Check size={20} className="text-accent shrink-0" />
-            <div>
-              <p className="text-eyebrow uppercase text-fg">Day completed</p>
-              <p className="mt-1 text-body-sm text-fg-muted">Session closed out. Recover well.</p>
-            </div>
+    <>
+      <section className="workout-cover">
+        <div className="photo" style={{ backgroundImage: "url(/sport/" + coverFor(routine) + ".jpg)" }} />
+        <div className="frame">
+          <p className="section-label">
+            {complete ? (
+              <>
+                <Check size={18} /> {isRestDay ? "Recovery complete" : "Workout complete"}
+              </>
+            ) : (
+              <>
+                Day {String(dayNumber).padStart(2, "0")} / {String(totalDays).padStart(2, "0")}
+              </>
+            )}
+          </p>
+          <h1>{dayName}</h1>
+          <div className="workout-meta">
+            {isRestDay ? (
+              "Recovery day"
+            ) : (
+              <>
+                <span>
+                  <Dumbbell size={17} />
+                  {movementCount} {movementCount === 1 ? "exercise" : "exercises"}
+                </span>
+                <span>
+                  <Layers3 size={17} />
+                  {sets} {sets === 1 ? "set" : "sets"}
+                  {complete && " logged"}
+                </span>
+              </>
+            )}
+            {status === "SKIPPED" && <span>Day skipped</span>}
           </div>
-        </Card>
-      )}
+          {complete && (
+            <ButtonLink className="start-training" href="/history" iconRight={<ChevronRight size={18} />}>
+              View history
+            </ButtonLink>
+          )}
+          {next && (
+            <ButtonLink
+              className="start-training"
+              href={exerciseUrl(next.id)}
+              icon={<Play size={16} fill="currentColor" />}
+            >
+              {started ? "Continue workout" : "Start workout"}
+            </ButtonLink>
+          )}
+        </div>
+      </section>
 
-      {isDaySkipped && (
-        <Card className="border-l-[3px] border-l-danger">
-          <div className="flex items-center gap-3">
-            <FastForward size={20} className="text-danger shrink-0" />
-            <div>
-              <p className="text-eyebrow uppercase text-fg">Day skipped</p>
-              <p className="mt-1 text-body-sm text-fg-muted">This session was passed over.</p>
+      <section className="lineup">
+        <div className="section-heading">
+          <h2>{isRestDay ? "Rest day" : "Exercises"}</h2>
+          {!isRestDay && exercises.length > 0 && (
+            <div className="completion">
+              <progress aria-label="Exercises completed" value={done} max={exercises.length} />
+              <span>
+                {done} / {exercises.length} done
+              </span>
             </div>
-          </div>
-        </Card>
-      )}
-
-      {activeRoutine.isRestDay ? (
-        <>
+          )}
+        </div>
+        {routine.description && (
+          <details className="session-notes">
+            <summary>
+              <NotebookText size={17} /> Session brief <ChevronDown size={16} />
+            </summary>
+            <RichText html={routine.description} className="pb-5 text-body text-fg-muted" />
+          </details>
+        )}
+        {isRestDay && !complete && (
+          <p className="my-6 text-fg-muted">
+            No exercises scheduled. Mark this day complete when you’re ready to move on.
+          </p>
+        )}
+        {!isRestDay && exercises.length === 0 && (
           <EmptyState
-            title="Rest day"
-            message="Light movement, stretching, water, food. Growth happens now, not under the bar."
+            title="No exercises yet"
+            message="Add exercises to this day in your routine."
+            action={<ButtonLink href="/routines">Edit routine</ButtonLink>}
           />
-          <SessionActionButtons dayName={activeRoutine.dayName} currentStatus={virtualStatus} hasAnyProgress={hasAnyProgress} />
-        </>
-      ) : (
-        <>
-          <div className="flex items-baseline justify-between pt-1">
-            <p className="text-eyebrow uppercase text-fg-dim">Exercises</p>
-            <p className="font-mono tnum text-data-sm text-fg-dim">{totalExercises}</p>
-          </div>
-
-          <ListGroup>
-            {orderedExercises.map((exercise: any, idx: number) => {
-              const isExCompleted = exerciseCompletion[exercise.id];
-              const meta = [
-                `${exercise.sets}×${exercise.reps}`,
-                exercise.targetMuscle,
-                exercise.targetWeight,
-                exercise.rpe && `RPE ${exercise.rpe}`,
-              ]
-                .filter(Boolean)
-                .join(" · ");
-
-              return (
-                <ListRow
-                  key={exercise.id}
-                  index={idx + 1}
-                  title={exercise.name}
-                  meta={meta}
-                  state={
-                    isExCompleted
-                      ? "done"
-                      : exercise.id === activeExerciseId
-                      ? "active"
-                      : "idle"
-                  }
-                  href={`/exercise/${exercise.id}?dayName=${encodeURIComponent(activeRoutine.dayName)}`}
-                />
-              );
-            })}
-          </ListGroup>
-
-          <SessionActionButtons
-            dayName={activeRoutine.dayName}
-            currentStatus={virtualStatus || (allCompleted ? "COMPLETED" : null)}
-            hasAnyProgress={hasAnyProgress}
-          />
-        </>
-      )}
-    </div>
+        )}
+        {!isRestDay &&
+          exercises.map((ex, index) => (
+            <Link
+              className="movement"
+              key={ex.id}
+              href={exerciseUrl(ex.id)}
+              data-active={ex.id === next?.id}
+              data-done={ex.logged >= ex.sets}
+            >
+              <span className="movement-id">
+                {ex.logged >= ex.sets ? <Check size={20} /> : String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="movement-info">
+                <strong>{ex.name}</strong>
+                <span>
+                  {[ex.targetMuscle, ex.targetWeight, ex.rpe && "RPE " + ex.rpe].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="movement-sets">
+                {ex.sets} × {ex.reps}
+              </span>
+              <ChevronRight size={19} />
+            </Link>
+          ))}
+        <SessionActionButtons dayName={dayName} currentStatus={status} />
+      </section>
+    </>
   );
 }

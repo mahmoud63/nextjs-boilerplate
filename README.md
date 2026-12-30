@@ -1,5 +1,17 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Nutrition and InBody
+
+Set `DATABASE_URL` for Prisma, run `npm install`, and use `npx prisma generate` after schema changes. The MongoDB models for meals, targets, reports and Gemini preferences are additive. Include the declared indexes when applying the Prisma schema to a deployment.
+
+For photo analysis, provision `TRACKER_KEY_ENCRYPTION_SECRET` as 32 random bytes encoded in 64 hexadecimal characters. Keep this value in server-side environment configuration, stable across restarts and all instances accessing the same database. Replacing it without migrating the encrypted records requires users to enter their Google keys again. Generate a new value for a fresh deployment with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+
+Each signed-in user can manage their own API key, primary model and optional fallback in Settings → Google Gemini. Manual entry and JSON import work without a key. Scan requests send the selected image to Google's [Gemini Interactions API](https://ai.google.dev/gemini-api/docs/interactions) with `store: false`. The app stores the confirmed values. Google’s [data terms](https://ai.google.dev/gemini-api/terms) apply to submitted content. Use a paid project for private data. Each retry may incur charges.
+
+Nutrition uses local calendar dates for meals. Daily goals apply from the selected date forward. Single-day overrides take precedence on their date. InBody measurements use the local time printed on the report. Exported JSON can contain personal identifiers and should be kept private. Import it through **InBody → Add report**. The recommendation in a report is only applied after explicitly saving a new target.
+
+Run `npm run test:nutrition` to check date boundaries, food and report validation, response parsing and model fallback with simulated Google responses.
+
 ## Getting Started
 
 First, run the development server:

@@ -19,9 +19,9 @@ export default function HistoryList({ history, type = "WEIGHTS" }: { history: Ex
     <div className="space-y-3">
       <p className="text-eyebrow uppercase text-fg-dim">Logged sessions</p>
 
-      <div className="space-y-2">
+      <div className="space-y-2 max-h-96 overflow-y-auto">
         {sortedHistory.map((session) => (
-          <div key={session.id} className="border border-line bg-panel">
+          <div key={session.id} className="border-t border-line">
             <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-line">
               <span className="font-mono tnum text-data-sm text-fg">
                 {new Date(session.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}

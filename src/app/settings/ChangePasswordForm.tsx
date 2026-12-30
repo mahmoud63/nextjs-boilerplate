@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { changePassword } from "@/app/actions";
-import { KeyRound } from "lucide-react";
 import { Button, Card, Field } from "@/components/ui";
 
 export default function ChangePasswordForm() {
@@ -42,9 +41,7 @@ export default function ChangePasswordForm() {
 
   return (
     <Card>
-      <p className="flex items-center gap-2 text-eyebrow uppercase text-fg">
-        <KeyRound size={14} className="text-fg-dim" /> Change password
-      </p>
+      <h2 className="subhead">Change password</h2>
 
       {error && <p className="mt-3 text-body-sm text-danger">{error}</p>}
       {success && <p className="mt-3 text-body-sm text-accent">{success}</p>}
@@ -74,7 +71,6 @@ export default function ChangePasswordForm() {
         />
         <Button
           type="submit"
-          fullWidth
           disabled={!oldPass || !newPass || !confirmPass}
           loading={isPending}
           className="mt-1"

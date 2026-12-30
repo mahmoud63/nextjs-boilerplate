@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { logSet } from "@/app/actions";
 import { Plus, Check, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { normalizeType, TYPE_LABELS } from "@/lib/exerciseTypes";
+import { normalizeType, TYPE_LABELS, describeSet, type SetLog } from "@/lib/exerciseTypes";
 import Stopwatch from "@/components/Stopwatch";
 import RestTimer from "@/components/RestTimer";
 import { Button, Card, Chip, Divider, Field, SegmentedProgress } from "@/components/ui";
@@ -14,21 +14,27 @@ export default function SetLogger({
   exerciseName,
   exerciseType,
   dayName,
+  dayNumber,
   nextSetNumber,
   targetSets,
-  nextExerciseId
+  lastSet,
+  nextExerciseId,
 }: {
-  exerciseId: string,
-  exerciseName: string,
-  exerciseType?: string | null,
-  dayName: string,
-  nextSetNumber: number,
-  targetSets: number,
-  nextExerciseId: string | null
+  exerciseId: string;
+  exerciseName: string;
+  exerciseType?: string | null;
+  dayName: string;
+  dayNumber?: number;
+  nextSetNumber: number;
+  targetSets: number;
+  lastSet?: SetLog;
+  nextExerciseId: string | null;
 }) {
   const router = useRouter();
   const type = normalizeType(exerciseType);
   const [isPending, startTransition] = useTransition();
+  const [previous, setPrevious] = useState(lastSet);
+  const [saveError, setSaveError] = useState("");
   const [success, setSuccess] = useState(false);
   const [setNumber, setSetNumber] = useState(nextSetNumber);
   const [weight, setWeight] = useState<string>("");
@@ -41,14 +47,11 @@ export default function SetLogger({
   const [restKey, setRestKey] = useState(0);
   const [resting, setResting] = useState(false);
 
-  const totalSeconds =
-    (parseInt(minutes || "0") || 0) * 60 + (parseInt(seconds || "0") || 0);
+  const totalSeconds = (parseInt(minutes || "0") || 0) * 60 + (parseInt(seconds || "0") || 0);
 
   // Each type has its own idea of "enough to save".
   const canSubmit =
-    type === "WEIGHTS" ? !!weight && !!reps
-    : type === "BODYWEIGHT" ? !!reps
-    : totalSeconds > 0;
+    type === "WEIGHTS" ? !!weight && !!reps : type === "BODYWEIGHT" ? !!reps : totalSeconds > 0;
 
   const resetFields = () => {
     setWeight("");
@@ -60,10 +63,11 @@ export default function SetLogger({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || isPending) return;
+    setSaveError("");
 
     startTransition(async () => {
-      const res = await logSet({
+      const entry = {
         exerciseId,
         exerciseName,
         dayName,
@@ -72,22 +76,27 @@ export default function SetLogger({
         reps: parseInt(reps) || 0,
         duration: totalSeconds > 0 ? totalSeconds : undefined,
         distance: distance ? parseFloat(distance) : undefined,
-      });
+      };
+      const res = await logSet(entry).catch(() => ({ success: false }));
 
-      if (res.success) {
-        setSuccess(true);
-        setShowExtraForm(false);
-        resetFields();
-        setTimeout(() => setSuccess(false), 2000);
+      if (!res.success) {
+        setSaveError("Could not save this set. Your entries are still here. Try again.");
+        return;
+      }
+      setPrevious(entry);
+      setSuccess(true);
+      setResting(false);
+      setShowExtraForm(false);
+      resetFields();
+      setTimeout(() => setSuccess(false), 2000);
 
-        // Start the rest timer automatically — logging the set is the cue, so
-        // there is nothing extra to tap. Not after the final set.
-        const nextSet = setNumber + 1;
-        setSetNumber(nextSet);
-        if (nextSet <= targetSets) {
-          setRestKey(k => k + 1);
-          setResting(true);
-        }
+      // Start the rest timer automatically — logging the set is the cue, so
+      // there is nothing extra to tap. Not after the final set.
+      const nextSet = setNumber + 1;
+      setSetNumber(nextSet);
+      if (nextSet <= targetSets) {
+        setRestKey((k) => k + 1);
+        setResting(true);
       }
     });
   };
@@ -96,7 +105,7 @@ export default function SetLogger({
     if (nextExerciseId) {
       router.push(`/exercise/${nextExerciseId}?dayName=${encodeURIComponent(dayName)}`);
     } else {
-      router.push('/');
+      router.push(dayNumber ? "/?day=" + dayNumber : "/");
     }
   };
 
@@ -107,20 +116,16 @@ export default function SetLogger({
 
   if (isCompleted && !showExtraForm) {
     return (
-      <Card className="text-center" padded>
+      <Card className="target-reached text-center" padded>
         <p className="text-eyebrow uppercase text-fg-dim">Target reached</p>
         <p className="mt-3 font-display text-title-lg uppercase text-fg">
-          {targetSets} / {targetSets} {unitLabel}s
+          {setNumber - 1} {unitLabel.toLowerCase()}
+          {setNumber === 2 ? "" : "s"} logged
         </p>
         <SegmentedProgress total={targetSets} filled={targetSets} className="mt-4" />
 
         <div className="mt-6 space-y-2">
-          <Button
-            fullWidth
-            size="lg"
-            onClick={handleNextExercise}
-            iconRight={<ArrowRight size={18} />}
-          >
+          <Button fullWidth size="lg" onClick={handleNextExercise} iconRight={<ArrowRight size={18} />}>
             {nextExerciseId ? "Next exercise" : "Finish session"}
           </Button>
 
@@ -149,8 +154,29 @@ export default function SetLogger({
       <Stopwatch onStop={handleStopwatchStop} disabled={isPending} />
       <Divider label="Or enter manually" />
       <div className="flex gap-3">
-        <Field label="Minutes" numeric inputMode="numeric" type="number" min="0" value={minutes} onChange={(e) => setMinutes(e.target.value)} placeholder="0" wrapperClassName="flex-1" />
-        <Field label="Seconds" numeric inputMode="numeric" type="number" min="0" max="59" value={seconds} onChange={(e) => setSeconds(e.target.value)} placeholder="0" wrapperClassName="flex-1" />
+        <Field
+          label="Minutes"
+          numeric
+          inputMode="numeric"
+          type="number"
+          min="0"
+          value={minutes}
+          onChange={(e) => setMinutes(e.target.value)}
+          placeholder="0"
+          wrapperClassName="flex-1"
+        />
+        <Field
+          label="Seconds"
+          numeric
+          inputMode="numeric"
+          type="number"
+          min="0"
+          max="59"
+          value={seconds}
+          onChange={(e) => setSeconds(e.target.value)}
+          placeholder="0"
+          wrapperClassName="flex-1"
+        />
       </div>
     </div>
   );
@@ -168,32 +194,96 @@ export default function SetLogger({
           <p className="text-eyebrow uppercase text-fg-dim">
             {showExtraForm ? `Extra ${unitLabel}` : TYPE_LABELS[type]}
           </p>
-          <h2 className="mt-1 font-display text-title-md uppercase text-fg">
+          <h2 className="subhead mt-1">
             {unitLabel} {setNumber}
           </h2>
         </div>
         <Chip variant="outline">
-          {loggedSets}/{targetSets}
+          {loggedSets} of {targetSets} logged
         </Chip>
       </div>
 
-      <SegmentedProgress total={targetSets} filled={loggedSets} className="mb-3" />
+      <SegmentedProgress total={targetSets} filled={loggedSets} className="mb-5" />
 
-      {/* The form is the active element on this screen, so it takes the lime border
-          and the glow — it is what the user is looking for with a bar in hand. */}
-      <Card active padded>
+      {previous && (
+        <button
+          type="button"
+          className="repeat-set"
+          disabled={isPending}
+          onClick={() => {
+            setWeight(String(previous.weight));
+            setReps(String(previous.reps));
+            handleStopwatchStop(previous.duration ?? 0);
+            setDistance(previous.distance != null ? String(previous.distance) : "");
+          }}
+        >
+          <span>
+            Last {unitLabel.toLowerCase()} · {describeSet(previous, type)}
+          </span>
+          <strong>Use values</strong>
+        </button>
+      )}
+
+      <div className="set-entry">
         <form onSubmit={handleSubmit} className="space-y-4">
           {type === "WEIGHTS" && (
             <div className="flex gap-3">
-              <Field label="Weight" suffix="kg" numeric inputMode="decimal" type="number" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="0" required wrapperClassName="flex-1" />
-              <Field label="Reps" numeric inputMode="numeric" type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="0" required wrapperClassName="flex-1" />
+              <Field
+                label="Weight"
+                suffix="kg"
+                numeric
+                inputMode="decimal"
+                type="number"
+                min="0"
+                step="0.5"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                placeholder="0"
+                required
+                wrapperClassName="flex-1"
+              />
+              <Field
+                label="Reps"
+                numeric
+                inputMode="numeric"
+                type="number"
+                min="1"
+                value={reps}
+                onChange={(e) => setReps(e.target.value)}
+                placeholder="0"
+                required
+                wrapperClassName="flex-1"
+              />
             </div>
           )}
 
           {type === "BODYWEIGHT" && (
             <div className="flex gap-3">
-              <Field label="Reps" numeric inputMode="numeric" type="number" value={reps} onChange={(e) => setReps(e.target.value)} placeholder="0" required wrapperClassName="flex-1" />
-              <Field label="Added" suffix="kg" numeric inputMode="decimal" type="number" step="0.5" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="0" wrapperClassName="flex-1" />
+              <Field
+                label="Reps"
+                numeric
+                inputMode="numeric"
+                type="number"
+                min="1"
+                value={reps}
+                onChange={(e) => setReps(e.target.value)}
+                placeholder="0"
+                required
+                wrapperClassName="flex-1"
+              />
+              <Field
+                label="Added"
+                suffix="kg"
+                numeric
+                inputMode="decimal"
+                type="number"
+                min="0"
+                step="0.5"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                placeholder="0"
+                wrapperClassName="flex-1"
+              />
             </div>
           )}
 
@@ -202,28 +292,60 @@ export default function SetLogger({
           {type === "CARDIO" && (
             <div className="space-y-4">
               {durationFields}
-              <Field label="Distance" suffix="km" hint="Optional" numeric inputMode="decimal" type="number" step="0.01" value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="0" />
+              <Field
+                label="Distance"
+                suffix="km"
+                hint="Optional"
+                numeric
+                inputMode="decimal"
+                type="number"
+                min="0"
+                step="0.01"
+                value={distance}
+                onChange={(e) => setDistance(e.target.value)}
+                placeholder="0"
+              />
             </div>
           )}
 
+          {saveError && (
+            <p role="alert" className="text-body-sm text-danger">
+              {saveError}
+            </p>
+          )}
           <Button
             type="submit"
             fullWidth
             size="lg"
             disabled={!canSubmit}
             loading={isPending}
-            icon={!isPending ? (success ? <Check size={18} /> : <Plus size={18} />) : undefined}
+            icon={!isPending ? success ? <Check size={18} /> : <Plus size={18} /> : undefined}
           >
             {isPending
               ? "Saving"
               : success
-              ? "Saved"
-              : showExtraForm
-              ? `Log extra ${unitLabel.toLowerCase()}`
-              : `Log ${unitLabel.toLowerCase()} ${setNumber}`}
+                ? "Saved"
+                : showExtraForm
+                  ? `Log extra ${unitLabel.toLowerCase()}`
+                  : `Log ${unitLabel.toLowerCase()} ${setNumber}`}
           </Button>
         </form>
-      </Card>
+        {showExtraForm && (
+          <Button
+            type="button"
+            variant="ghost"
+            fullWidth
+            disabled={isPending}
+            onClick={() => {
+              resetFields();
+              setShowExtraForm(false);
+              setSaveError("");
+            }}
+          >
+            Cancel extra {unitLabel.toLowerCase()}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

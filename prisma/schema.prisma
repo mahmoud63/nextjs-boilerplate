@@ -22,6 +22,11 @@ model User {
   routineDays     RoutineDay[]
   exerciseConfigs ExerciseConfig[]
   sessions        Session[]
+  gemini          GeminiLink?
+  calorieTargets  CalorieTarget[]
+  meals           Meal[]
+  bodyReports     BodyReport[]
+  trainingReview  TrainingReview?
 }
 
 model Session {
@@ -139,4 +144,58 @@ model MarketplaceProfile {
   
   // Contains the deep-copy snapshot of Days and Exercises
   data        Json     
+}
+
+// The API key lives outside User so session and profile queries never include it.
+model GeminiLink {
+  userId     String  @id @map("_id") @db.ObjectId
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ciphertext String
+  primary    String
+  fallback   String
+}
+
+// A string ID combines account, local calendar day and scope for atomic upserts.
+model CalorieTarget {
+  id         String  @id @map("_id")
+  userId     String  @db.ObjectId
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        String
+  singleDay  Boolean
+  calories   Int
+
+  @@index([userId, day])
+}
+
+model Meal {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        String
+  category   String
+  items      Json
+  note       String
+  createdAt  DateTime @default(now())
+
+  @@index([userId, day])
+}
+
+model BodyReport {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  measuredAt String
+  fields     Json
+  createdAt  DateTime @default(now())
+
+  @@index([userId, measuredAt])
+}
+
+// Only the latest review is kept. Regeneration replaces it after validation.
+model TrainingReview {
+  userId      String   @id @map("_id") @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generatedAt DateTime @default(now())
+  model       String
+  data        Json
 }

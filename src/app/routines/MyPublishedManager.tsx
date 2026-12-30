@@ -62,7 +62,7 @@ export default function MyPublishedManager({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="published-list">
       {isPending && (
         <div className="fixed inset-0 bg-background/50 backdrop-blur-sm z-[100] flex items-center justify-center">
           <RouteLoader compact label="Published" />
@@ -78,14 +78,14 @@ export default function MyPublishedManager({
           <div key={p.id} className="bg-panel p-5 border border-line flex flex-col gap-4">
             <div className="flex justify-between items-start">
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-fg text-lg leading-tight uppercase truncate">{p.name}</h3>
+                <h3 className="font-bold text-fg text-lg leading-tight break-words">{p.name}</h3>
                 <p className="text-xs font-semibold text-fg-muted truncate">Last synced: {new Date(p.updatedAt).toLocaleDateString()}</p>
               </div>
               <div className="flex gap-2">
                 <button onClick={() => handleEdit(p)} className="p-2 text-accent bg-field">
                   <Edit3 size={18} />
                 </button>
-                <button onClick={() => handleDelete(p.id, p.name)} className="p-2 text-destructive bg-destructive/10">
+                <button onClick={() => handleDelete(p.id, p.name)} className="p-2 text-danger bg-danger-fill/20">
                   <Trash2 size={18} />
                 </button>
               </div>
@@ -97,7 +97,7 @@ export default function MyPublishedManager({
 
             <button 
               onClick={() => editInStudio(p.name, p.sourceProfileId)}
-              className="w-full flex items-center justify-center gap-2 bg-secondary text-secondary-foreground p-3 font-bold text-sm hover:bg-secondary/80 transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-field text-accent p-3 font-bold text-sm hover:bg-line transition-colors"
             >
               Edit in Studio <ArrowRight size={16} />
             </button>

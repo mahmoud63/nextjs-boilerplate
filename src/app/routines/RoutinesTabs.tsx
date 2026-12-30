@@ -9,7 +9,7 @@ import { PageTitle, Tabs, type TabItem } from "@/components/ui";
 type Tab = "profiles" | "exercises" | "published";
 
 const TABS: ReadonlyArray<TabItem<Tab>> = [
-  { value: "profiles", label: "Profiles" },
+  { value: "profiles", label: "Schedule" },
   { value: "exercises", label: "Exercises" },
   { value: "published", label: "Published" },
 ];
@@ -35,7 +35,10 @@ export default function RoutinesTabs({
 
   return (
     <div className="flex flex-col h-full animate-rise">
-      <PageTitle title="Routines" eyebrow="Library" className="mb-1" />
+      <div className="photo-heading">
+        <div className="photo routines-photo" />
+        <PageTitle title="Routines" eyebrow="Training library" />
+      </div>
 
       <Tabs items={TABS} value={activeTab} onChange={setActiveTab} className="mb-5" />
 

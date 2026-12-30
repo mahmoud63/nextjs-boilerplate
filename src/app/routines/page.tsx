@@ -9,14 +9,13 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
   
   const targetProfileId = profileId || profiles.find((p: any) => p.isActive)?.id || (profiles[0]?.id);
 
-  const daysResult = await getAllRoutineDays(targetProfileId);
-  const exercisesResult = await getAllExercises();
-  const marketplaceResult = await getMarketplaceProfiles();
-
+  const [daysResult, exercisesResult, marketplaceResult, user] = await Promise.all([
+    getAllRoutineDays(targetProfileId), getAllExercises(), getMarketplaceProfiles(), getCurrentUser(),
+  ]);
   const days = daysResult.success ? daysResult.data || [] : [];
   const exercises = exercisesResult.success ? exercisesResult.data || [] : [];
   const marketplaceProfiles = marketplaceResult.success ? marketplaceResult.data || [] : [];
-  const user = await getCurrentUser();
+
   const publishedProfiles = user ? marketplaceProfiles.filter((p: any) => p.ownerId === user.id) : [];
 
   return (

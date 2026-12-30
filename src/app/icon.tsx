@@ -1,23 +1,23 @@
 import { ImageResponse } from "next/og";
-import { pantherSvg } from "@/lib/pantherSvg";
+import { Logo } from "@/components/ui/Logo";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
-/**
- * Rasterises the "Phantom Panther" mark (components/ui/Logo.tsx) for the browser
- * tab and installed-app icon. Geometry lives in lib/pantherSvg.ts.
- */
 export default function Icon() {
   return new ImageResponse(
-    (
-      <img
-        width={size.width}
-        height={size.height}
-        src={`data:image/svg+xml,${encodeURIComponent(pantherSvg())}`}
-        alt=""
-      />
-    ),
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+        height: "100%",
+        background: "#0e0f10",
+      }}
+    >
+      <Logo size={Math.round(size.width * 0.78)} />
+    </div>,
     size,
   );
 }

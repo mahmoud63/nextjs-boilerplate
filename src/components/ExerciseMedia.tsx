@@ -46,6 +46,7 @@ export default function ExerciseMedia({
 }) {
   const [playing, setPlaying] = useState(false);
 
+  if (!videoUrl && !imageUrl) return null;
   const media = videoUrl ? resolveMedia(videoUrl) : null;
 
   // Nothing embeddable �?" fall back to the still image, then to the outbound link.

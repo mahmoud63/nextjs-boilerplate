@@ -24,7 +24,7 @@ export default function RestTimer({ onStop }: { onStop: () => void }) {
   }, []);
 
   return (
-    <div className="border border-line bg-panel p-4">
+    <div className="rest-clock">
       <div className="flex items-center justify-between gap-3">
         <span className="text-eyebrow uppercase text-accent">Resting</span>
         <Button variant="ghost" size="sm" onClick={onStop} icon={<Square size={12} />}>
@@ -33,10 +33,10 @@ export default function RestTimer({ onStop }: { onStop: () => void }) {
       </div>
 
       {/* Lime while the clock runs: rest is the one thing happening right now. */}
-      <div className="mt-2 flex justify-center">
+      <div className="flex justify-center">
         <FixedDigits
           value={formatClock(elapsed)}
-          className="font-display text-hero-num leading-none text-accent"
+          className="font-display text-title-lg leading-none text-accent"
         />
         <span className="sr-only">{elapsed} seconds of rest</span>
       </div>

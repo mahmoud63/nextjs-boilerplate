@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useEffect } from "react";
 import { updateRoutineDay, createRoutineProfile, activateRoutineProfile, updateRoutineProfile, deleteRoutineProfile, publishToMarketplace, addRoutineDay, deleteRoutineDay, moveRoutineDay } from "@/app/actions";
-import { Plus, Trash2, ArrowUp, ArrowDown, CheckCircle, Edit2, Globe, X, RefreshCw } from "lucide-react";
+import { Plus, Trash2, ArrowUp, ArrowDown, Edit2, Globe, X, RefreshCw } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import AlertModal, { AlertType } from "@/components/ui/AlertModal";
 import RichTextEditor from "@/components/RichTextEditor";
@@ -29,6 +29,7 @@ export default function DaysManager({
   const pathname = usePathname() || "/routines";
   const [isPending, startTransition] = useTransition();
 
+  const [query, setQuery] = useState("");
   const [selectedDayId, setSelectedDayId] = useState<string>(initialDays[0]?.id || "");
   const selectedDay = initialDays.find(d => d.id === selectedDayId) || initialDays[0];
   const [dayForm, setDayForm] = useState(selectedDay || null);
@@ -223,7 +224,7 @@ export default function DaysManager({
   };
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="plan-editor">
 
       {isPending && (
         <div className="fixed inset-0 bg-background/50 backdrop-blur-sm z-[100] flex items-center justify-center">
@@ -232,13 +233,13 @@ export default function DaysManager({
       )}
 
       {/* PROFILE SELECTOR & CONTROLS */}
-      <div className="bg-panel border border-line p-4 space-y-4">
+      <div className="plan-controls">
         <div className="flex flex-col mb-2">
-          <label className="text-eyebrow uppercase text-fg-dim mb-2">Workout Profile</label>
+          <label htmlFor="routine-profile" className="field-label">Routine</label>
           <div className="flex gap-2">
             {!isEditingProfileName ? (
               <select 
-                value={currentProfileId}
+                id="routine-profile" value={currentProfileId}
                 onChange={handleProfileChange}
                 className="flex-1 min-w-0 bg-background border border-line p-2 font-semibold focus:border-accent transition-colors text-ellipsis"
               >
@@ -251,7 +252,7 @@ export default function DaysManager({
             ) : (
               <input
                 type="text"
-                value={editingNameValue}
+                id="routine-profile" value={editingNameValue}
                 onChange={e => setEditingNameValue(e.target.value)}
                 className="flex-1 bg-background border border-accent p-2 font-semibold focus:outline-none"
                 autoFocus
@@ -273,7 +274,7 @@ export default function DaysManager({
                     disabled={!hasUnpublishedEdits}
                     className={`p-2 border transition-colors shrink-0 ${
                       hasUnpublishedEdits 
-                        ? "bg-secondary/10 text-secondary border-secondary/20 hover:bg-secondary/20" 
+                        ? "bg-field text-accent border-line hover:border-accent"
                         : "bg-field text-fg-muted border-line opacity-50 cursor-not-allowed"
                     }`}
                     title={hasUnpublishedEdits ? "Republish to Marketplace" : "No new changes to republish"}
@@ -293,7 +294,7 @@ export default function DaysManager({
             ) : (
               <button 
                 onClick={handleSaveProfileName}
-                className="bg-accent-fill text-background px-4 font-bold transition-colors shrink-0"
+                className="bg-accent-fill text-on-accent px-4 font-bold transition-colors shrink-0"
               >
                 Save
               </button>
@@ -302,8 +303,8 @@ export default function DaysManager({
           
           {currentProfile && currentProfile.name !== "Default Profile" && !isEditingProfileName && (
             <div className="flex gap-4 mt-2">
-              <button onClick={handleEditProfileName} className="text-xs text-accent font-semibold flex items-center gap-1 hover:underline"><Edit2 size={12} /> Rename Profile</button>
-              <button onClick={handleDeleteProfile} className="text-xs text-danger font-semibold flex items-center gap-1 hover:underline"><Trash2 size={12} /> Delete Profile</button>
+              <button onClick={handleEditProfileName} className="text-xs text-accent font-semibold flex items-center gap-1 hover:underline"><Edit2 size={12} /> Rename</button>
+              <button onClick={handleDeleteProfile} className="text-xs text-danger font-semibold flex items-center gap-1 hover:underline"><Trash2 size={12} /> Delete</button>
             </div>
           )}
         </div>
@@ -311,32 +312,27 @@ export default function DaysManager({
         {!isCurrentActive && currentProfile && (
           <div className="bg-danger-fill/20 border border-danger/30 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <p className="text-danger text-sm font-semibold">
-              This profile is currently inactive.
+              This routine is inactive.
             </p>
             <button 
               onClick={handleActivateProfile}
               className="bg-danger text-background px-4 py-2 font-bold text-sm w-full sm:w-auto"
             >
-              Set as Active
+              Make active
             </button>
           </div>
         )}
 
-        {isCurrentActive && currentProfile && (
-          <div className="bg-field border border-line p-3 flex items-center gap-2">
-            <CheckCircle size={18} className="text-accent" />
-            <p className="text-accent text-sm font-semibold">
-              This is your currently active profile.
-            </p>
-          </div>
-        )}
+
       </div>
 
       {dayForm && (
-        <div className="space-y-6">
-          <div className="flex gap-2 items-center">
+        <div className="day-editor">
+          <div className="day-controls">
+            <label htmlFor="routine-day" className="field-label">Training day</label>
+            <div className="flex gap-2 items-center">
             <select 
-              className="flex-1 bg-panel border border-line p-3 text-fg font-semibold"
+              id="routine-day" className="flex-1 min-w-0 bg-panel border border-line p-2 text-fg font-semibold"
               value={selectedDayId}
               onChange={(e) => {
                 const id = e.target.value;
@@ -384,30 +380,32 @@ export default function DaysManager({
             )}
           </div>
 
+          </div>
+
           {/* Delete Day button */}
           {dayForm && initialDays.length > 1 && (
-            <div className="flex justify-end">
+            <div className="delete-day">
               <button
                 onClick={() => handleDeleteDay(dayForm.id, dayForm.dayName)}
                 className="flex items-center gap-1.5 text-xs text-danger font-bold hover:bg-danger-fill/30/10 px-3 py-1.5 transition-colors"
               >
-                <Trash2 size={14} /> Delete This Day
+                <Trash2 size={14} /> Delete day
               </button>
             </div>
           )}
 
-          <div className="bg-panel border border-line p-4 space-y-4">
+          <div className="day-details space-y-5">
             <div>
-              <label className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1 block">Day Name</label>
+              <label htmlFor="day-name" className="field-label">Day name</label>
               <input 
                 type="text" 
-                value={dayForm.dayName} 
+                id="day-name" value={dayForm.dayName}
                 onChange={e => setDayForm({...dayForm, dayName: e.target.value})}
                 className="w-full bg-background border border-line p-2 text-sm"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-1 block">Description</label>
+              <label className="field-label">Session brief</label>
               <RichTextEditor
                 key={dayForm.id}
                 value={dayForm.description}
@@ -423,13 +421,13 @@ export default function DaysManager({
                 onChange={e => setDayForm({...dayForm, isRestDay: e.target.checked})}
                 className="w-5 h-5 accent-primary"
               />
-              <label htmlFor="isRest" className="font-semibold text-sm">This is a Rest Day</label>
+              <label htmlFor="isRest" className="font-semibold text-sm">Rest day</label>
             </div>
           </div>
 
           {!dayForm.isRestDay && (
-            <div className="bg-panel border border-line p-4 space-y-4">
-              <h3 className="font-bold border-b border-line pb-2">Attached Exercises (Order Matters)</h3>
+            <div className="day-movements">
+              <h3 className="subhead mb-3">Exercise order</h3>
               
               <div className="space-y-2">
                 {dayForm.exerciseIds.length === 0 && (
@@ -439,15 +437,15 @@ export default function DaysManager({
                   const ex = initialExercises.find((e: Exercise) => e.id === exId);
                   if (!ex) return null;
                   return (
-                    <div key={exId} className="flex items-center justify-between bg-background p-2 border border-line">
+                    <div key={exId} className="ordered-move">
                       <div className="flex items-center gap-2">
                         <span className="w-6 h-6 rounded bg-field text-accent flex items-center justify-center text-xs font-bold shrink-0">{idx + 1}</span>
-                        <span className="text-sm font-medium line-clamp-1">{ex.name}</span>
+                        <span className="text-sm font-semibold break-words">{ex.name}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => moveEx(idx, -1)} disabled={idx === 0} className="p-1 text-fg-muted hover:text-fg disabled:opacity-30"><ArrowUp size={16} /></button>
-                        <button onClick={() => moveEx(idx, 1)} disabled={idx === dayForm.exerciseIds.length - 1} className="p-1 text-fg-muted hover:text-fg disabled:opacity-30"><ArrowDown size={16} /></button>
-                        <button onClick={() => toggleExerciseInDay(exId)} className="p-1 text-danger hover:bg-danger-fill/30/10 rounded ml-2"><Trash2 size={16} /></button>
+                        <button aria-label={"Move up " + ex.name} onClick={() => moveEx(idx, -1)} disabled={idx === 0} className="p-1 text-fg-muted hover:text-fg disabled:opacity-30"><ArrowUp size={16} /></button>
+                        <button aria-label={"Move down " + ex.name} onClick={() => moveEx(idx, 1)} disabled={idx === dayForm.exerciseIds.length - 1} className="p-1 text-fg-muted hover:text-fg disabled:opacity-30"><ArrowDown size={16} /></button>
+                        <button aria-label={"Remove " + ex.name} onClick={() => toggleExerciseInDay(exId)} className="p-1 text-danger hover:bg-danger-fill/30/10 rounded ml-2"><Trash2 size={16} /></button>
                       </div>
                     </div>
                   )
@@ -455,21 +453,21 @@ export default function DaysManager({
               </div>
 
               <div className="mt-6">
-                <h4 className="text-eyebrow uppercase text-fg-dim mb-2">Available Exercises</h4>
+                <input type="search" aria-label="Find exercises to add" placeholder="Find exercises to add" value={query} onChange={e => setQuery(e.target.value)} className="w-full bg-field px-4 mb-2" />
                 <div className="max-h-60 overflow-y-auto space-y-1 pr-2">
-                  {initialExercises.filter((e: Exercise) => !dayForm.exerciseIds.includes(e.id)).map((ex: Exercise) => (
-                    <div key={ex.id} className="flex items-center justify-between p-2 hover:bg-field/30 cursor-pointer" onClick={() => toggleExerciseInDay(ex.id)}>
+                  {initialExercises.filter((e: Exercise) => !dayForm.exerciseIds.includes(e.id) && e.name.toLowerCase().includes(query.trim().toLowerCase())).map((ex: Exercise) => (
+                    <button key={ex.id} className="flex w-full min-h-11 text-left items-center justify-between p-2 hover:bg-field" onClick={() => toggleExerciseInDay(ex.id)}>
                       <span className="text-sm">{ex.name}</span>
                       <Plus size={16} className="text-accent" />
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
             </div>
           )}
 
-          <button onClick={handleSaveDay} className="w-full bg-accent-fill text-on-accent py-3 font-bold flex items-center justify-center gap-2 hover:opacity-90">
-            Save Day Configuration
+          <button onClick={handleSaveDay} className="save-day bg-accent-fill text-on-accent py-3 font-bold flex items-center justify-center gap-2 hover:opacity-90">
+            Save day
           </button>
         </div>
       )}

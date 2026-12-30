@@ -1,3 +1,5 @@
+import {getOptions} from "@/lib/nutrition/credentials";
+import GeminiSettings from "./GeminiSettings";
 import ResetCycleButton from "@/components/ResetCycleButton";
 import WipeProgressButton from "@/components/WipeProgressButton";
 import { getCurrentUser, getWeightHistory } from "@/app/actions";
@@ -14,15 +16,15 @@ export default async function SettingsPage() {
   if (!user) redirect("/login");
 
   // Fetch the latest weight to display in profile
-  const weightRes = await getWeightHistory();
+  const [weightRes, gemini] = await Promise.all([getWeightHistory(),getOptions(user.id)]);
   const logs = weightRes.success ? weightRes.data || [] : [];
   const currentWeight = logs.length > 0 ? logs[logs.length - 1].weight : 0;
 
   return (
-    <div className="space-y-5 animate-rise">
+    <div className="settings-page animate-rise">
       <PageTitle
         title="Settings"
-        eyebrow="Preferences & data"
+        eyebrow="Account"
         right={
           <form action={async () => {
             "use server";
@@ -33,26 +35,26 @@ export default async function SettingsPage() {
             <button
               type="submit"
               title="Log out"
-              className="p-2 text-fg-dim hover:text-danger hover:bg-field transition-colors"
+              className="flex gap-2 items-center text-sm font-semibold py-3 text-fg-muted hover:text-danger"
             >
-              <LogOut size={18} />
+              <LogOut size={18} /> Sign out
             </button>
           </form>
         }
       />
 
+      <div className="account-grid">
+      <aside className="account-summary">
       <ProfilePictureUpload
         currentUrl={user.profilePicUrl || null}
         email={user.email}
-        name={(user as any).name || null}
-        gender={(user as any).gender || null}
+        name={user.name}
+        gender={user.gender}
         height={user.height}
         weight={currentWeight}
       />
 
-      <EditProfileForm initialName={(user as any).name as string | null} initialGender={(user as any).gender as string | null} />
 
-      <ChangePasswordForm />
 
       {user.email === 'mahmoudk63@gmail.com' && (
         <Link
@@ -73,26 +75,32 @@ export default async function SettingsPage() {
         </Link>
       )}
 
+      <Link className="account-link" href="/about">About Beast Tracker <ChevronRight size={16} /></Link>
+      </aside>
+      <section className="settings-forms">
+        <EditProfileForm initialName={user.name} initialGender={user.gender} />
+        <GeminiSettings initial={gemini} />
+        <ChangePasswordForm />
       <Card>
-        <p className="text-eyebrow uppercase text-fg">Cycle management</p>
+        <h2 className="subhead">Training cycle</h2>
         <p className="mt-2 mb-4 text-body-sm text-fg-muted">
-          Resetting starts a new week of tracking. Past data is kept in History; the
-          dashboard returns to a fresh state.
+          Start a new cycle and keep your previous workouts in History.
         </p>
         <ResetCycleButton />
       </Card>
 
-      {/* Danger zone: the one place the danger tone is allowed to frame a whole block. */}
-      <div className="border border-danger/40 p-4">
+      {/* Delete progress: the one place the danger tone is allowed to frame a whole block. */}
+      <div className="border-t border-line py-6">
         <div className="flex items-center gap-2 text-danger">
           <TriangleAlert size={16} />
           <p className="text-eyebrow uppercase">Danger zone</p>
         </div>
         <p className="mt-2 mb-4 text-body-sm text-fg-muted">
-          Permanently delete every exercise log, skipped day, and history entry.
-          Routines and account settings survive; all progress does not.
+          Permanently delete every workout and skipped day. Your routines, meals, body reports and settings stay saved.
         </p>
         <WipeProgressButton />
+      </div>
+      </section>
       </div>
     </div>
   );

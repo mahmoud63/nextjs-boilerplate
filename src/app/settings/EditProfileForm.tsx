@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { updateProfile } from "@/app/actions";
-import { UserCog } from "lucide-react";
 import { Button, Card, Field, SelectField } from "@/components/ui";
 
 export default function EditProfileForm({ initialName, initialGender }: { initialName: string | null; initialGender: string | null }) {
@@ -29,9 +28,7 @@ export default function EditProfileForm({ initialName, initialGender }: { initia
 
   return (
     <Card>
-      <p className="flex items-center gap-2 text-eyebrow uppercase text-fg">
-        <UserCog size={14} className="text-fg-dim" /> Edit profile
-      </p>
+      <h2 className="subhead">Profile details</h2>
 
       {error && <p className="mt-3 text-body-sm text-danger">{error}</p>}
       {success && <p className="mt-3 text-body-sm text-accent">{success}</p>}
@@ -48,7 +45,7 @@ export default function EditProfileForm({ initialName, initialGender }: { initia
           <option value="male">Male</option>
           <option value="female">Female</option>
         </SelectField>
-        <Button type="submit" fullWidth disabled={!name} loading={isPending} className="mt-1">
+        <Button type="submit" disabled={!name} loading={isPending} className="mt-1">
           Update profile
         </Button>
       </form>

@@ -6,8 +6,6 @@ import { PendingBars } from "./PendingBars";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
-/* Lime is the one-per-viewport signal, so only `primary` may use it. Everything
-   else is monochrome and earns emphasis from weight and borders instead. */
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-fill text-on-accent border border-accent-fill hover:bg-accent-dim hover:border-accent-dim",
@@ -23,13 +21,13 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /* Heights are the touch-target floor: md/lg clear 44px. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[11px] tracking-[0.14em]",
-  md: "h-11 px-4 text-[12px] tracking-[0.12em]",
-  lg: "h-14 px-6 text-[14px] tracking-[0.1em]",
+  sm: "min-h-10 px-4 text-sm",
+  md: "min-h-12 px-5 text-sm",
+  lg: "min-h-14 px-6 text-base",
 };
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 font-sans font-bold uppercase " +
+  "inline-flex items-center justify-center gap-2 rounded-full font-sans font-bold " +
   "select-none transition-[background-color,border-color,color,transform] duration-[120ms] " +
   "ease-kinetic active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40";
 

@@ -1,36 +1,42 @@
-import { getWeightHistory, getCurrentUser, getCycleStats, getAllExercises, getWorkoutHistory, getRoutineProfiles } from "@/app/actions";
-import HistoryManager from "./HistoryManager";
 import { redirect } from "next/navigation";
+import {
+  getWeightHistory,
+  getCurrentUser,
+  getAllExercises,
+  getWorkoutHistory,
+  getRoutineProfiles,
+} from "@/app/actions";
+import { getTrainingCycle } from "@/lib/trainingCycle";
+import HistoryManager from "./HistoryManager";
 
 export default async function HistoryPage() {
   const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
-  const logsResult = await getWeightHistory();
-  const logs = logsResult.success ? logsResult.data || [] : [];
-
-  const statsResult = await getCycleStats();
-  const cycleStats = statsResult.success ? statsResult.data : { completed: 0, skipped: 0 };
-
-  const exercisesResult = await getAllExercises();
-  const exercises = exercisesResult.success ? exercisesResult.data || [] : [];
-
-  const historyResult = await getWorkoutHistory();
-  const workoutHistory = historyResult.success ? historyResult.data || [] : [];
-
-  const profilesResult = await getRoutineProfiles();
-  const profiles = profilesResult.success ? profilesResult.data || [] : [];
+  const [weight, library, workouts, routines] = await Promise.all([
+    getWeightHistory(),
+    getAllExercises(),
+    getWorkoutHistory(),
+    getRoutineProfiles(),
+  ]);
+  const profiles = routines.data ?? [];
+  const schedule = await getTrainingCycle(profiles.find((profile) => profile.isActive)?.id);
+  const completed = schedule?.filter((day) => day.status === "COMPLETED") ?? [];
+  const stats = schedule && {
+    completed: completed.length,
+    skipped: schedule.filter((day) => day.status === "SKIPPED").length,
+    remaining: schedule.filter((day) => day.status === "IDLE").length,
+  };
 
   return (
     <div className="animate-rise">
-      <HistoryManager 
-        initialLogs={logs} 
-        userHeight={user.height} 
-        cycleStats={cycleStats!} 
-        exercises={exercises} 
-        workoutHistory={workoutHistory}
+      <HistoryManager
+        initialLogs={weight.data ?? []}
+        userHeight={user.height}
+        cycleStats={stats}
+        completedSessionIds={completed.flatMap((day) => (day.sessionId ? [day.sessionId] : []))}
+        exercises={library.data ?? []}
+        workoutHistory={workouts.data ?? []}
         profiles={profiles}
       />
     </div>

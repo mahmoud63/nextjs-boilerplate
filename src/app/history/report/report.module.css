@@ -1,0 +1,74 @@
+.page {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.page .bar,.controls,.page summary,.sets,.focus a {display:flex;align-items:center;gap:14px;justify-content:space-between}
+.page .bar {margin-top:-18px;margin-bottom:18px}
+.bar a {margin:0}
+.cover {padding:clamp(26px,4vw,52px);background:#101112;position:relative;isolation:isolate;color:white;overflow:hidden;border-radius:16px}
+.cover::before,.cover::after {content:"";position:absolute;inset:0;z-index:-1}
+.cover::before {left:24%;background:url("/sport/barbell.jpg") 56% 47% / cover;filter:grayscale(1)}
+.cover::after {background:linear-gradient(90deg,#101112 24%,#101112b5 49%,#10111220)}
+.cover p:first-child {color:#ff8a49}
+.cover h1 {font-size:clamp(44px,6.4vw,84px);line-height:1.06;transform:skew(-6deg);transform-origin:bottom left;margin-block:16px}
+.cover p:last-child {font-size:15px;color:#eee}
+.controls {align-items:end;gap:16px;margin:28px 0 14px}
+.controls label {display:grid;gap:6px;min-width:0;font-size:14px;color:var(--fg-muted);font-weight:600;flex:1}
+.controls label:nth-of-type(3) {flex:1.5}
+.controls select {width:100%;height:48px;background:var(--panel);border:1px solid var(--line-strong);padding:0 11px;color:var(--fg);text-overflow:ellipsis}
+.controls :is(a,button) {flex-shrink:0}
+.caption,.preview p,.method,.page small,.sets {color:var(--fg-muted);font-size:14px;line-height:1.55}
+.caption {margin:9px 0 16px}
+.preview,.method {border-block:1px solid var(--line);margin:20px 0 30px}
+.page summary {padding-block:16px;cursor:pointer;font-weight:700;color:var(--fg)}
+.page summary::-webkit-details-marker {display:none}
+.page summary svg {flex-shrink:0}
+.page details[open]>summary>svg {transform:rotate(180deg)}
+.preview p,.method p {margin-bottom:15px}
+.preview details {border-top:1px solid var(--line)}
+.preview details summary>span:last-child {display:flex;align-items:center;gap:6px;flex-shrink:0;color:var(--fg-muted);font-weight:500;font-size:14px}
+.preview details small {margin-left:6px;font-weight:500}
+.sets {align-items:baseline;margin-bottom:8px;text-align:right}
+.sets time,.sets b {flex-shrink:0}
+.results,.lift {scroll-margin-top:106px}
+.lead {font-weight:650;letter-spacing:-.022em;line-height:1.35;font-size:clamp(21px,2vw,28px);max-width:60ch;margin:8px 0 34px}
+.columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(30px,6vw,84px)}
+.focus,.lift {border-top:1px solid var(--line)}
+.focus {padding-block:20px 26px}
+.focus a {justify-content:flex-start;font-weight:750;font-size:21px}
+.focus em {font:400 28px/1 var(--font-display);color:var(--accent)}
+.focus a svg {color:var(--accent);margin-left:auto}
+.focus dl {display:grid;grid-template-columns:auto 1fr;gap:12px;margin-top:16px;font-size:15px}
+.focus dt {font-weight:750;color:var(--accent);font-size:14px}
+.lift summary {min-height:85px}
+.lift summary span:first-child {flex:1}
+.lift summary span:nth-child(2) {text-align:right;max-width:40%}
+.lift summary strong {font-size:18px;letter-spacing:-.02em;line-height:1.25}
+.lift summary span:nth-child(2) strong {color:var(--accent)}
+.lift summary small {display:block;font-weight:500;margin-top:3px}
+.lift p {margin-bottom:18px}
+.lift:target {border-top-color:var(--accent)}
+.notice,.error {padding:14px 16px;border-left:3px solid var(--accent);background:var(--panel);font-weight:550;margin-block:16px}
+.error {color:var(--danger);border-color:currentColor}
+.method a {color:var(--accent);display:inline-block;margin-bottom:18px}
+.tip {display:flex;align-items:center;gap:10px;margin-top:18px;padding-block:12px;border-block:1px solid var(--line);font-size:14px;font-weight:600;color:var(--fg-muted)}
+.tip strong {margin-left:auto;color:var(--accent);white-space:nowrap}
+.tip svg {color:var(--accent);flex-shrink:0}
+@media(max-width:850px){
+  .columns{grid-template-columns:1fr;gap:20px}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .controls select{font-size:16px}
+  .controls :is(a,button){grid-column:auto}
+  .cover::before{left:5%}
+  .cover::after{background:linear-gradient(90deg,#101112 5%,#10111296 75%,#10111255)}
+  .cover p:last-child {font-size:13px}
+  .lift summary {gap:8px}
+  .lift summary strong{font-size:16px}
+  .caption,.preview p,.method,.page small,.sets {font-size:13px}
+  .preview details small {display:block;margin:0}
+  .results,.lift {scroll-margin-top:75px}
+}
+@media(max-width:500px){
+ .controls :is(a,button){grid-column:1/-1}
+ .controls label:nth-of-type(3){grid-column:1/-1}
+ .cover h1{max-width:8ch}
+ .cover {padding:23px}
+ .bar a {font-size:13px}
+}

@@ -8,6 +8,9 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  // Action arguments can include credentials and private report fields.
+  logging: { serverFunctions: false },
+  devIndicators: false,
   turbopack: {},
 };
 

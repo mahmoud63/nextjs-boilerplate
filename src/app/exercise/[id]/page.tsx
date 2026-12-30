@@ -1,174 +1,134 @@
-import { getExerciseHistory, getCycleStartDate, getExerciseConfig, getAllRoutineDays } from "@/app/actions";
+import { getExerciseHistory, getTodaySession, getExerciseConfig, getAllRoutineDays } from "@/app/actions";
 import Link from "next/link";
-import { ChevronLeft, Check, Link as LinkIcon, ExternalLink } from "lucide-react";
+import { ChevronLeft, Link as LinkIcon, ExternalLink } from "lucide-react";
 import SetLogger from "./SetLogger";
 import HistoryChart from "./HistoryChart";
 import HistoryList from "./HistoryList";
 import ExerciseMedia from "@/components/ExerciseMedia";
 import { normalizeType, TYPE_LABELS } from "@/lib/exerciseTypes";
-import {
-  Card,
-  Chip,
-  Divider,
-  EmptyState,
-  PageTitle,
-  StatBlock,
-  StatRow,
-} from "@/components/ui";
+import { Card, Chip, EmptyState, StatBlock, StatRow } from "@/components/ui";
 
 export default async function ExercisePage({
   params,
-  searchParams
+  searchParams,
 }: {
-  params: Promise<{ id: string }>,
-  searchParams: Promise<{ dayName?: string }>
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dayName?: string }>;
 }) {
   const { id } = await params;
   const { dayName } = await searchParams;
 
-  const exerciseResult = await getExerciseConfig(id);
-  const exercise = exerciseResult.success ? exerciseResult.data : null;
-
+  const [exerciseResult, daysResult] = await Promise.all([getExerciseConfig(id), getAllRoutineDays()]);
+  const exercise = exerciseResult.data;
   if (!exercise) {
-    return <EmptyState title="Exercise not found" message="This exercise no longer exists." />;
+    return <EmptyState title="Exercise not found" message="This exercise is no longer available." />;
   }
 
-  // Determine active dayName
-  let activeDayName = dayName;
-  if (!activeDayName) {
-    // Fallback: check which days this exercise belongs to
-    const daysResult = await getAllRoutineDays();
-    if (daysResult.success && daysResult.data) {
-      const parentDay = daysResult.data.find(d => d.exerciseIds.includes(exercise.id));
-      if (parentDay) {
-        activeDayName = parentDay.dayName;
-      }
-    }
-  }
-
-  if (!activeDayName) {
-    activeDayName = "Unknown Day";
-  }
-
+  const parent = daysResult.data?.find((d) => (dayName ? d.dayName === dayName : d.exerciseIds.includes(id)));
+  const activeDayName = dayName || parent?.dayName || "Unknown Day";
+  const [historyResult, sessionResult] = await Promise.all([
+    getExerciseHistory(exercise.name),
+    getTodaySession(activeDayName),
+  ]);
+  const history = historyResult.data ?? [];
+  const current = sessionResult.data?.exercises.find((log) => log.exerciseName === exercise.name);
+  const index = parent?.exerciseIds.indexOf(id) ?? -1;
+  // Wrap to any earlier movements left unfinished when training out of order.
+  const order =
+    parent && index >= 0
+      ? [...parent.exerciseIds.slice(index + 1), ...parent.exerciseIds.slice(0, index)]
+      : [];
+  const nextExerciseId =
+    order.find((candidateId) => {
+      const movement = parent?.exercises.find((item) => item.id === candidateId);
+      if (!movement) return false;
+      const logged = sessionResult.data?.exercises.find((log) => log.exerciseName === movement.name);
+      return (logged?.sets.length ?? 0) < movement.sets;
+    }) ?? null;
   const exerciseType = normalizeType(exercise.type);
-
-  const historyRes = await getExerciseHistory(exercise.name);
-  const history = historyRes.success && historyRes.data ? historyRes.data : [];
-
-  const startOfCycle = await getCycleStartDate();
-
-  let cycleSetsCount = 0;
-  if (history.length > 0) {
-    const lastLog = history[history.length - 1];
-    if (new Date(lastLog.date) > startOfCycle) {
-      cycleSetsCount = lastLog.sets.length;
-    }
-  }
-
-  let nextExerciseId: string | null = null;
-  const daysResult = await getAllRoutineDays();
-  if (daysResult.success && daysResult.data) {
-    const parentDay = daysResult.data.find(d => d.dayName === activeDayName);
-    if (parentDay) {
-      const currentIdx = parentDay.exerciseIds.indexOf(exercise.id);
-      if (currentIdx !== -1 && currentIdx < parentDay.exerciseIds.length - 1) {
-        nextExerciseId = parentDay.exerciseIds[currentIdx + 1];
-      }
-    }
-  }
-
-  const isDoneThisCycle =
-    history.length > 0 &&
-    new Date(history[history.length - 1].date) > startOfCycle &&
-    history[history.length - 1].sets.length >= exercise.sets;
-
   const unitLabel = exerciseType === "CARDIO" ? "Rounds" : "Sets";
+  const lastSet = history.at(-1)?.sets.at(-1);
 
   return (
-    <div className="flex flex-col space-y-4 animate-rise">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 -ml-1 text-eyebrow uppercase text-fg-dim hover:text-fg transition-colors w-fit"
-      >
-        <ChevronLeft size={14} /> Back
+    <div className="exercise-page animate-rise">
+      <Link className="return-link" href={parent ? "/?day=" + parent.dayNumber : "/"}>
+        <ChevronLeft size={17} /> {activeDayName}
       </Link>
+      <div className="exercise-layout">
+        <section className="prescription">
+          <p className="section-label">{exercise.targetMuscle || TYPE_LABELS[exerciseType]}</p>
+          <h1 className="feature-title">{exercise.name}</h1>
+          <StatRow>
+            <StatBlock label={unitLabel} value={exercise.sets} size="lg" />
+            <StatBlock
+              label={exerciseType === "TIMED" || exerciseType === "CARDIO" ? "Target" : "Reps"}
+              value={exercise.reps}
+            />
+            <StatBlock
+              label="Rest"
+              value={/^\d+$/.test(exercise.rest) ? exercise.rest + " sec" : exercise.rest || "—"}
+            />
+          </StatRow>
+          {(exercise.targetWeight || exercise.rpe) && (
+            <div className="flex flex-wrap gap-2">
+              {exercise.targetWeight && <Chip>{exercise.targetWeight}</Chip>}
+              {exercise.rpe && <Chip>RPE {exercise.rpe}</Chip>}
+            </div>
+          )}
+        </section>
+        <section className="logging">
+          <SetLogger
+            key={exercise.id + activeDayName}
+            exerciseId={exercise.id}
+            exerciseName={exercise.name}
+            exerciseType={exercise.type}
+            dayName={activeDayName}
+            dayNumber={parent?.dayNumber}
+            nextSetNumber={(current?.sets.length ?? 0) + 1}
+            targetSets={exercise.sets}
+            nextExerciseId={nextExerciseId}
+            lastSet={lastSet}
+          />
+        </section>
+        <div className="exercise-guide space-y-4">
+          {exercise.notes && (
+            <Card>
+              <p className="text-eyebrow uppercase text-fg-dim">Coach note</p>
+              <p className="mt-2 text-body text-fg-muted">{exercise.notes}</p>
+            </Card>
+          )}
 
-      <PageTitle
-        title={exercise.name}
-        eyebrow={exercise.targetMuscle}
-        right={<Chip>{TYPE_LABELS[exerciseType]}</Chip>}
-      />
+          <ExerciseMedia videoUrl={exercise.videoUrl} imageUrl={exercise.imageUrl} name={exercise.name} />
 
-      {isDoneThisCycle && (
-        <Card className="border-l-[3px] border-l-accent-fill" padded>
-          <div className="flex items-center gap-3">
-            <Check size={18} className="text-accent shrink-0" />
-            <p className="text-eyebrow uppercase text-fg">Done for this cycle</p>
-          </div>
-        </Card>
-      )}
-
-      {/* Targets as an instrument cluster: the three numbers checked between sets. */}
-      <div className="border border-line">
-        <StatRow>
-          <StatBlock label={unitLabel} value={exercise.sets} />
-          <StatBlock label="Reps" value={exercise.reps} />
-          <StatBlock label="Rest" value={exercise.rest} size="sm" />
-        </StatRow>
+          {exercise.refLinks && exercise.refLinks.length > 0 && (
+            <div>
+              <p className="flex items-center gap-1.5 text-eyebrow uppercase text-fg-dim">
+                <LinkIcon size={12} /> References
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {exercise.refLinks.map((ref, idx) => (
+                  <a
+                    key={idx}
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 text-eyebrow uppercase text-fg-muted hover:border-accent hover:text-accent transition-colors"
+                  >
+                    {ref.label} <ExternalLink size={11} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-
-      {(exercise.targetWeight || exercise.rpe) && (
-        <div className="flex flex-wrap gap-2">
-          {exercise.targetWeight && <Chip variant="outline">{exercise.targetWeight}</Chip>}
-          {exercise.rpe && <Chip variant="outline">RPE {exercise.rpe}</Chip>}
-        </div>
-      )}
-
-      {exercise.notes && (
-        <Card>
-          <p className="text-eyebrow uppercase text-fg-dim">Coach note</p>
-          <p className="mt-2 text-body text-fg-muted">{exercise.notes}</p>
-        </Card>
-      )}
-
-      <ExerciseMedia videoUrl={exercise.videoUrl} imageUrl={exercise.imageUrl} name={exercise.name} />
-
-      {exercise.refLinks && exercise.refLinks.length > 0 && (
-        <div>
-          <p className="flex items-center gap-1.5 text-eyebrow uppercase text-fg-dim">
-            <LinkIcon size={12} /> References
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {exercise.refLinks.map((ref, idx) => (
-              <a
-                key={idx}
-                href={ref.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 border border-line-strong px-2.5 py-1.5 text-eyebrow uppercase text-fg-muted hover:border-accent hover:text-accent transition-colors"
-              >
-                {ref.label} <ExternalLink size={11} />
-              </a>
-            ))}
+      {history.length > 0 && (
+        <section className="performance">
+          <h2 className="subhead">Past performance</h2>
+          <div className="performance-grid">
+            <HistoryChart history={history} type={exerciseType} />
+            <HistoryList history={history} type={exerciseType} />
           </div>
-        </div>
-      )}
-
-      <SetLogger
-        exerciseId={exercise.id}
-        exerciseName={exercise.name}
-        exerciseType={exercise.type}
-        dayName={activeDayName}
-        nextSetNumber={cycleSetsCount + 1}
-        targetSets={exercise.sets}
-        nextExerciseId={nextExerciseId}
-      />
-
-      {history && history.length > 0 && (
-        <section className="pt-4 space-y-4">
-          <Divider label="Past performance" />
-          <HistoryChart history={history} type={exerciseType} />
-          <HistoryList history={history} type={exerciseType} />
         </section>
       )}
     </div>

@@ -105,7 +105,7 @@ export default function Stopwatch({
   const { minutes, seconds, centis } = format(elapsed);
 
   return (
-    <div className="border border-line bg-background p-4">
+    <div className="stopwatch">
       <div className="flex items-baseline justify-center">
         <FixedDigits
           value={`${minutes}:${seconds}`}
@@ -123,22 +123,22 @@ export default function Stopwatch({
       </div>
 
       <p className="mt-1 text-center text-eyebrow uppercase text-fg-dim">
-        {phase === "running" ? "Running" : phase === "paused" ? "Paused" : "Min : Sec . Cs"}
+        {phase === "running" ? "Running" : phase === "paused" ? "Paused" : "Stopwatch"}
       </p>
 
       <div className="mt-4 flex gap-2">
         {phase === "idle" && (
-          <Button fullWidth onClick={start} disabled={disabled} icon={<Play size={16} />}>
+          <Button type="button" fullWidth onClick={start} disabled={disabled} icon={<Play size={16} />}>
             Start
           </Button>
         )}
 
         {phase === "running" && (
           <>
-            <Button fullWidth variant="secondary" onClick={pause} icon={<Pause size={16} />}>
+            <Button type="button" fullWidth variant="secondary" onClick={pause} icon={<Pause size={16} />}>
               Pause
             </Button>
-            <Button fullWidth onClick={stop} icon={<Square size={16} />}>
+            <Button type="button" fullWidth onClick={stop} icon={<Square size={16} />}>
               Stop
             </Button>
           </>
@@ -146,13 +146,13 @@ export default function Stopwatch({
 
         {phase === "paused" && (
           <>
-            <Button fullWidth variant="secondary" onClick={resume} icon={<Play size={16} />}>
-              Go
+            <Button type="button" fullWidth variant="secondary" onClick={resume} icon={<Play size={16} />}>
+              Resume
             </Button>
-            <Button fullWidth variant="ghost" onClick={reset} icon={<RotateCcw size={16} />}>
+            <Button type="button" fullWidth variant="ghost" onClick={reset} icon={<RotateCcw size={16} />}>
               Reset
             </Button>
-            <Button fullWidth onClick={stop} icon={<Square size={16} />}>
+            <Button type="button" fullWidth onClick={stop} icon={<Square size={16} />}>
               Stop
             </Button>
           </>

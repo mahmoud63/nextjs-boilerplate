@@ -36,8 +36,8 @@ export function StatBlock({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <p className="text-eyebrow uppercase text-fg-dim truncate">{label}</p>
-      <p className="mt-1 flex items-baseline gap-1 font-mono tnum text-fg">
+      <p className="text-xs font-medium text-fg-dim">{label}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-1 font-bold tnum text-fg">
         <span className={SIZES[size]}>{value}</span>
         {unit && <span className="text-eyebrow uppercase text-fg-dim">{unit}</span>}
       </p>
@@ -67,7 +67,7 @@ export function StatRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-3 gap-px bg-line [&>*]:bg-panel [&>*]:p-3",
+        "stats-strip grid grid-cols-3 gap-2",
         className,
       )}
     >

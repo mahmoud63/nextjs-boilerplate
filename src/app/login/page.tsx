@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Brand from "@/components/Brand";
 import { login, signup } from "@/app/actions";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
-import { Button, Field, Logo, SelectField, Tabs, type TabItem } from "@/components/ui";
+import { Button, Field, SelectField, Tabs, type TabItem } from "@/components/ui";
 
 type Mode = "signin" | "signup";
 
@@ -70,39 +71,26 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background overflow-y-auto py-8">
-      {/* Single lime hairline across the top instead of the old blurred glow blobs —
-          a soft radial haze has no place in a system built on hard edges. */}
-      <span className="pointer-events-none absolute top-0 inset-x-0 h-0.5 bg-accent-fill" />
-
-      <div className="relative w-full max-w-sm px-5 flex flex-col animate-rise">
-        <div className="flex items-center gap-3">
-          <Logo size={48} />
-          <div className="min-w-0">
-            <h1 className="font-display text-title-lg uppercase text-fg leading-none">
-              Beast Tracker
-            </h1>
-            <p className="mt-1.5 text-eyebrow uppercase text-fg-dim">
-              Track every rep. Own every session.
-            </p>
-          </div>
-        </div>
-
-        <Tabs items={MODES} value={mode} onChange={switchMode} className="mt-7" />
-
-        <div className="border-x border-b border-line bg-panel p-5">
+    <div className="auth-layout">
+      <div className="auth-image">
+        <Brand />
+      </div>
+      <div className="auth-column">
+        <div className="auth-form">
+          <h1 className="feature-title">{isLogin ? "Welcome back" : "Join the team"}</h1>
+          <Tabs items={MODES} value={mode} onChange={switchMode} />
           {error && (
-            <p className="mb-4 border-l-[3px] border-l-danger bg-danger-fill/20 px-3 py-2 text-body-sm text-danger">
+            <p role="alert" className="mb-4 border-l-[3px] border-l-danger bg-danger-fill/20 px-3 py-2 text-body-sm text-danger">
               {error}
             </p>
           )}
           {successMsg && (
-            <p className="mb-4 border-l-[3px] border-l-accent-fill px-3 py-2 text-body-sm text-accent">
+            <p role="status" className="mb-4 border-l-[3px] border-l-accent-fill px-3 py-2 text-body-sm text-accent">
               {successMsg}
             </p>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <Field
               label="Email"
               type="email"
@@ -141,10 +129,10 @@ export default function LoginPage() {
                     label="Name"
                     type="text"
                     required
-                    placeholder="John Doe"
+                    placeholder="Your name"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    wrapperClassName="flex-[2]"
+                    wrapperClassName="flex-[1.25]"
                   />
                   <SelectField
                     label="Gender"

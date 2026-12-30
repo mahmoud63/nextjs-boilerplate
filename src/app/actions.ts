@@ -401,6 +401,9 @@ export async function wipeAllProgress() {
       where: { userId: user.id }
     });
 
+    await prisma.trainingReview.deleteMany({ where: { userId: user.id } });
+    revalidatePath("/history/report");
+
     // Reset the cycle marker
     await prisma.workoutSession.create({
       data: {

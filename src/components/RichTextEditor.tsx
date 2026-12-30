@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type Quill from "quill";
 import "quill/dist/quill.snow.css";
 
 const TOOLBAR = [
@@ -21,20 +22,21 @@ export default function RichTextEditor({
   placeholder?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const quillRef = useRef<any>(null);
+  const quillRef = useRef<Quill | null>(null);
   // Kept in a ref so the Quill init effect doesn't need onChange as a dependency.
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
 
   useEffect(() => {
     let cancelled = false;
+    const container = containerRef.current;
 
     // Quill touches document on import, so it can only load in the browser.
     import("quill").then(({ default: Quill }) => {
-      if (cancelled || !containerRef.current || quillRef.current) return;
+      if (cancelled || !container || quillRef.current) return;
 
       const editor = document.createElement("div");
-      containerRef.current.appendChild(editor);
+      container.appendChild(editor);
 
       const quill = new Quill(editor, {
         theme: "snow",
@@ -43,7 +45,7 @@ export default function RichTextEditor({
       });
 
       if (value) {
-        quill.clipboard.dangerouslyPasteHTML(value, "silent");
+        quill.setContents(quill.clipboard.convert({ html: value }), "silent");
       }
 
       quill.on("text-change", () => {
@@ -58,7 +60,7 @@ export default function RichTextEditor({
     return () => {
       cancelled = true;
       quillRef.current = null;
-      if (containerRef.current) containerRef.current.innerHTML = "";
+      container?.replaceChildren();
     };
     // Mounts once per editor instance; `value` is only read for the initial fill.
     // eslint-disable-next-line react-hooks/exhaustive-deps

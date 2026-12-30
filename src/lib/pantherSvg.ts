@@ -20,7 +20,7 @@ const glow = (s: number, o: number) =>
   EYES.map(
     (e) =>
       `<g transform="translate(${e.cx} ${e.cy}) scale(${s}) translate(${-e.cx} ${-e.cy})" opacity="${o}">` +
-      `<polygon points="${e.pts}" fill="#ccff00"/></g>`,
+      `<polygon points="${e.pts}" fill="#ff9853"/></g>`,
   ).join("");
 
 /** @param inset fraction of the tile to leave as margin on each side (0–0.5). */
@@ -30,9 +30,9 @@ export function pantherSvg(inset = 0): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
     `<defs><linearGradient id="rim" x1="0" y1="0" x2="0.7" y2="1">` +
-    `<stop offset="0" stop-color="#ccff00"/>` +
-    `<stop offset="0.55" stop-color="#ccff00" stop-opacity="0.25"/>` +
-    `<stop offset="1" stop-color="#ccff00" stop-opacity="0"/>` +
+    `<stop offset="0" stop-color="#ff9853"/>` +
+    `<stop offset="0.55" stop-color="#ff9853" stop-opacity="0.25"/>` +
+    `<stop offset="1" stop-color="#ff9853" stop-opacity="0"/>` +
     `</linearGradient></defs>` +
     `<rect width="64" height="64" fill="#0e0e0e"/>` +
     `<g transform="translate(${32 * (1 - s)} ${32 * (1 - s)}) scale(${s})">` +
@@ -40,7 +40,7 @@ export function pantherSvg(inset = 0): string {
     `<polygon points="${HEAD}" fill="none" stroke="url(#rim)" stroke-width="1.8" stroke-linejoin="bevel"/>` +
     glow(1.65, 0.16) +
     glow(1.3, 0.32) +
-    EYES.map((e) => `<polygon points="${e.pts}" fill="#ccff00"/>`).join("") +
+    EYES.map((e) => `<polygon points="${e.pts}" fill="#ff9853"/>`).join("") +
     `<polygon points="32,44 34.6,47 32,50 29.4,47" fill="#2c2c2c"/>` +
     `</g></svg>`
   );

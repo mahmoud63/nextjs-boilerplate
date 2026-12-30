@@ -2,18 +2,15 @@ import { ChevronDown } from "lucide-react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
-/* Bottom-only border: with sharp corners a full box reads as another card and the
-   form turns into a stack of nested rectangles. A single 2px rule that turns lime
-   on focus is the whole affordance. */
 const CONTROL =
-  "w-full bg-field border-0 border-b-2 border-line-strong px-3 py-2.5 text-fg " +
+  "w-full min-h-12 rounded-lg bg-field border border-line px-4 py-3 text-fg " +
   "placeholder:text-fg-dim transition-colors duration-[120ms] ease-kinetic " +
   "focus:border-accent focus:outline-none focus-visible:outline-none " +
   "disabled:opacity-40";
 
 function Label({ children }: { children: ReactNode }) {
   return (
-    <span className="block mb-1.5 text-eyebrow uppercase text-fg-dim">{children}</span>
+    <span className="block mb-1.5 text-body-sm font-bold text-fg-muted">{children}</span>
   );
 }
 
@@ -57,14 +54,14 @@ export function Field({
   ...rest
 }: FieldProps) {
   return (
-    <label className={cn("block", wrapperClassName)}>
+    <label className={cn("block min-w-0", wrapperClassName)}>
       <Label>{label}</Label>
       <span className="relative block">
         <input
           {...rest}
           className={cn(
             CONTROL,
-            numeric ? "font-mono tnum text-[20px] leading-7" : "text-body",
+            numeric ? "tnum font-semibold text-lg leading-6" : "text-base",
             error && "border-danger",
             suffix && "pr-12",
             className,
@@ -98,7 +95,7 @@ export function SelectField({
   ...rest
 }: SelectFieldProps) {
   return (
-    <label className={cn("block", wrapperClassName)}>
+    <label className={cn("block min-w-0", wrapperClassName)}>
       <Label>{label}</Label>
       <span className="relative block">
         <select

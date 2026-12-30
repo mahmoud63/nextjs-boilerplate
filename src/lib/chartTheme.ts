@@ -34,7 +34,7 @@ const TICK_FONT = {
 /** Horizontal hairlines only — vertical rules fight the sharp card edges. */
 export const gridProps = {
   stroke: CHART_COLORS.grid,
-  strokeDasharray: "0",
+  strokeDasharray: "3 5",
   vertical: false,
 } as const;
 
@@ -61,7 +61,7 @@ export const tooltipProps = {
   contentStyle: {
     backgroundColor: CHART_COLORS.panel,
     border: `1px solid ${CHART_COLORS.line}`,
-    borderRadius: 0,
+    borderRadius: 10,
     padding: "8px 10px",
   } satisfies CSSProperties,
   itemStyle: {
@@ -91,16 +91,16 @@ export const tooltipProps = {
 export const lineProps = {
   type: "linear",
   stroke: CHART_COLORS.accent,
-  strokeWidth: 2,
+  strokeWidth: 2.5,
   dot: { fill: CHART_COLORS.accent, stroke: "none", r: 3 },
   activeDot: { fill: CHART_COLORS.accent, stroke: CHART_COLORS.panel, strokeWidth: 2, r: 5 },
 } as const;
 
 export const barProps = {
   fill: CHART_COLORS.accent,
-  radius: 0,
+  radius: 5,
   maxBarSize: 28,
 } as const;
 
 /** Recharts needs explicit margins; left is tightened to claw back axis gutter. */
-export const chartMargin = { top: 8, right: 8, left: -12, bottom: 0 } as const;
+export const chartMargin = { top: 8, right: 8, left: 0, bottom: 0 } as const;

@@ -24,10 +24,10 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "bg-panel border transition-colors duration-200 ease-kinetic",
-        active ? "border-accent animate-breathe" : "border-line",
+        "surface rounded-xl bg-panel border transition-colors duration-200 ease-kinetic",
+        active ? "border-accent" : "border-line",
         chamfer && "chamfer",
-        padded && "p-4",
+        padded && "p-5",
         className,
       )}
     >

@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { adminToggleUserStatus, adminDeleteUser, adminDeleteMarketplaceItem } from "@/app/actions";
-import { Shield, Users, Globe, Trash2, ToggleLeft, ToggleRight, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { Shield, Trash2, ToggleLeft, ToggleRight, CheckCircle, XCircle } from "lucide-react";
 import AlertModal, { AlertType } from "@/components/ui/AlertModal";
-import { Chip, PageTitle, RouteLoader, StatBlock, StatRow } from "@/components/ui";
+import { Tabs, Chip, PageTitle, RouteLoader, StatBlock, StatRow } from "@/components/ui";
 
 export default function AdminPanel({
   initialUsers, 
@@ -82,9 +82,9 @@ export default function AdminPanel({
 
       {/* Header */}
       <PageTitle
-        title="Admin"
+        title="Administration"
         eyebrow="Restricted access"
-        right={<Chip variant="danger" icon={<Shield size={11} />}>Root</Chip>}
+        right={<Chip variant="danger" icon={<Shield size={11} />}>Admin</Chip>}
       />
 
       {/* Stats */}
@@ -96,29 +96,11 @@ export default function AdminPanel({
         </StatRow>
       </div>
 
-      {/* Tabs */}
-      <div className="flex bg-field p-1 border border-line">
-        <button
-          onClick={() => setActiveTab("users")}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all ${
-            activeTab === "users" ? "bg-panel text-fg" : "text-fg-muted hover:text-fg"
-          }`}
-        >
-          <Users size={15} /> Users ({users.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("marketplace")}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold transition-all ${
-            activeTab === "marketplace" ? "bg-panel text-fg" : "text-fg-muted hover:text-fg"
-          }`}
-        >
-          <Globe size={15} /> Marketplace ({marketplace.length})
-        </button>
-      </div>
+      <Tabs items={[{value:"users",label:"Users"}, {value:"marketplace",label:"Marketplace"}]} value={activeTab} onChange={setActiveTab} />
 
-      {/* Users Tab */}
+
       {activeTab === "users" && (
-        <div className="space-y-3">
+        <div className="admin-list">
           {users.map(user => (
             <div key={user.id} className="bg-panel border border-line p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -170,7 +152,7 @@ export default function AdminPanel({
 
       {/* Marketplace Tab */}
       {activeTab === "marketplace" && (
-        <div className="space-y-3">
+        <div className="admin-list">
           {marketplace.map(item => (
             <div key={item.id} className="bg-panel border border-line p-4 flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">

@@ -10,8 +10,8 @@ import { PageTitle, Tabs, type TabItem } from "@/components/ui";
 type Tab = "days" | "exercises";
 
 const TABS: ReadonlyArray<TabItem<Tab>> = [
-  { value: "days", label: "Days config" },
-  { value: "exercises", label: "Exercises config" },
+  { value: "days", label: "Schedule" },
+  { value: "exercises", label: "Exercises" },
 ];
 
 export default function StudioTabs({
@@ -36,13 +36,13 @@ export default function StudioTabs({
     <div className="flex flex-col h-full animate-rise">
       <button
         onClick={() => router.push('/routines?tab=published')}
-        className="inline-flex items-center gap-1.5 -ml-1 mb-3 text-eyebrow uppercase text-fg-dim hover:text-fg transition-colors w-fit"
+        className="return-link"
       >
         <ChevronLeft size={14} /> Routines
       </button>
 
       <PageTitle
-        title="Studio"
+        title="Routine studio"
         eyebrow={currentProfile?.name ? `Editing · ${currentProfile.name}` : "Editing"}
         className="mb-1"
       />

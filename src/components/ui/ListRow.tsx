@@ -32,7 +32,7 @@ const STATE_SHELL: Record<RowState, string> = {
   idle: "bg-panel border-line",
   /* The only row allowed to glow. Left edge thickens to lime so the active item is
      findable from a peripheral glance while holding a bar. */
-  active: "bg-panel border-accent border-l-[3px] border-l-accent-fill animate-breathe",
+  active: "bg-field border-accent",
   done: "bg-panel border-line opacity-55",
   skipped: "bg-panel border-line opacity-45",
 };
@@ -58,14 +58,14 @@ function Inner({ title, index, meta, right, state, progress }: ListRowProps) {
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "font-sans font-bold uppercase text-body tracking-[0.04em] truncate",
+              "font-sans font-bold text-body leading-snug break-words",
               s === "active" ? "text-fg" : "text-fg",
             )}
           >
             {title}
           </p>
           {meta && (
-            <p className="mt-0.5 font-mono tnum text-data-sm text-fg-muted truncate">
+            <p className="mt-0.5 tnum text-body-sm text-fg-muted break-words">
               {meta}
             </p>
           )}

@@ -7,10 +7,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:nutrition": "tsc tests/nutrition.test.ts --target es2022 --module commonjs --skipLibCheck --strict --esModuleInterop --outDir .next/nutrition-tests && node --test .next/nutrition-tests/tests/nutrition.test.js"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource/anton": "^6.0.1",
     "@prisma/client": "^6.19.3",
     "@vercel/blob": "^2.5.0",
     "lucide-react": "^1.23.0",
@@ -20,7 +23,8 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.9.1",
-    "sanitize-html": "^2.17.6"
+    "sanitize-html": "^2.17.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

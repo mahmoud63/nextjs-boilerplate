@@ -33,6 +33,8 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 export default function ExercisesManager({ initialExercises }: { initialExercises: Exercise[] }) {
   const [isPending, startTransition] = useTransition();
 
+  const [query, setQuery] = useState("");
+  const matches = initialExercises.filter(ex => [ex.name, ex.targetMuscle].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   const [editingEx, setEditingEx] = useState<Exercise | null>(null);
   const [exForm, setExForm] = useState({ ...EMPTY_FORM });
   const [showExModal, setShowExModal] = useState(false);
@@ -183,19 +185,23 @@ export default function ExercisesManager({ initialExercises }: { initialExercise
       )}
 
       <div className="space-y-4">
-        <button
+        <div className="library-tools">
+          <input type="search" aria-label="Find exercises" placeholder="Search by exercise or muscle" value={query} onChange={e => setQuery(e.target.value)} />
+          <button
           onClick={openNew}
-          className="w-full bg-field text-accent py-4 border border-line font-bold flex items-center justify-center gap-2 hover:bg-field transition-colors"
+          className="bg-accent-fill text-on-accent rounded-full px-5 py-3 font-bold flex items-center justify-center gap-2"
         >
-          <Plus size={18} /> Create New Exercise
-        </button>
+          <Plus size={18} /> New exercise
+          </button>
+        </div>
 
-        <div className="space-y-3">
-          {initialExercises.map(ex => (
-            <div key={ex.id} className="bg-panel border border-line p-4 flex items-start justify-between group">
+        {!matches.length && <p className="py-8 text-fg-muted">{query ? "No matching exercises." : "Add an exercise to start building your library."}</p>}
+        <div className="exercise-library">
+          {matches.map(ex => (
+            <div key={ex.id} className="library-entry">
               <div>
                 <div className="flex items-center gap-3">
-                  {ex.imageUrl && <img src={`/api/blob?url=${encodeURIComponent(ex.imageUrl)}`} alt={ex.name} className="w-12 h-12 object-cover bg-black/50 border border-line" />}
+                  {ex.imageUrl && <img src={`/api/blob?url=${encodeURIComponent(ex.imageUrl)}`} alt={ex.name} onError={e => { e.currentTarget.hidden = true; }} className="w-12 h-12 object-cover bg-black/50 border border-line" />}
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-fg">{ex.name}</h3>
@@ -203,7 +209,7 @@ export default function ExercisesManager({ initialExercises }: { initialExercise
                         {TYPE_LABELS[normalizeType(ex.type)]}
                       </span>
                     </div>
-                    <p className="text-xs text-fg-muted mt-1">{ex.sets} sets × {ex.reps} • {ex.targetMuscle}</p>
+                    <p className="text-xs text-fg-muted mt-1">{ex.sets} {ex.sets === 1 ? "set" : "sets"} × {ex.reps} • {ex.targetMuscle}</p>
                     {(ex.targetWeight || ex.rpe) && (
                       <p className="text-xs text-fg-muted mt-0.5">
                         {[ex.targetWeight, ex.rpe && `RPE ${ex.rpe}`].filter(Boolean).join(" • ")}
@@ -214,13 +220,13 @@ export default function ExercisesManager({ initialExercises }: { initialExercise
               </div>
               <div className="flex gap-2">
                 <button
-                  onClick={() => openEdit(ex)}
+                  aria-label={"Edit " + ex.name} onClick={() => openEdit(ex)}
                   className="p-2 text-fg-muted hover:text-accent transition-colors"
                 >
                   <Edit2 size={16} />
                 </button>
                 <button
-                  onClick={() => setDeleteConfirmId(ex.id)}
+                  aria-label={"Delete " + ex.name} onClick={() => setDeleteConfirmId(ex.id)}
                   className="p-2 text-fg-muted hover:text-danger transition-colors"
                 >
                   <Trash2 size={16} />
@@ -233,7 +239,7 @@ export default function ExercisesManager({ initialExercises }: { initialExercise
         {/* EXERCISE MODAL */}
         {showExModal && (
           <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex justify-center items-end sm:items-center p-4">
-            <div className="bg-panel w-full max-w-md border border-line overflow-hidden animate-rise duration-300 max-h-[90vh] flex flex-col">
+            <div className="bg-panel w-full max-w-xl border border-line overflow-hidden animate-rise duration-300 max-h-[90vh] flex flex-col">
               <div className="p-4 border-b border-line font-bold text-lg shrink-0">
                 {editingEx ? "Edit Exercise" : "New Exercise"}
               </div>

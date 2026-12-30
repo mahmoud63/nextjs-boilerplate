@@ -74,7 +74,7 @@ export function Modal({
         // The backdrop closes on click; the panel must not bubble into it.
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "relative w-full max-w-sm bg-panel-raised border border-line-strong",
+          "relative overflow-auto max-h-[88svh] rounded-2xl w-full max-w-md bg-panel-raised border border-line-strong",
           "animate-rise focus:outline-none",
           className,
         )}
@@ -82,7 +82,7 @@ export function Modal({
         {/* 2px top rule: the only colour in the dialog, and it states the stakes. */}
         <span
           className={cn(
-            "absolute inset-x-0 top-0 h-0.5",
+            "hidden",
             tone === "danger" ? "bg-danger" : "bg-accent-fill",
           )}
         />
@@ -91,7 +91,7 @@ export function Modal({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               {icon}
-              <h2 className="font-display text-title-md uppercase text-fg truncate">
+              <h2 className="text-xl font-bold text-fg">
                 {title}
               </h2>
             </div>

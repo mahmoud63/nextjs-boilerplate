@@ -8,7 +8,7 @@ import { Check, ChevronRight, Dumbbell, Timer } from "lucide-react";
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative w-[280px] sm:w-[320px] shrink-0">
-      <div className="absolute -inset-6 bg-neon-lime/10 blur-3xl rounded-full" aria-hidden />
+      <div className="absolute -inset-6 bg-sport-orange/10 blur-3xl rounded-full" aria-hidden />
       <div className="relative border-2 border-surface-container-high bg-surface p-3">
         <div className="flex justify-center mb-3">
           <span className="h-1 w-16 bg-surface-container-high" aria-hidden />
@@ -31,19 +31,19 @@ export function DayScreen() {
             <div
               key={d}
               className={`flex-1 flex flex-col items-center justify-center py-1.5 ${
-                d === 4 ? "bg-neon-lime/15 ring-1 ring-neon-lime/40" : ""
+                d === 4 ? "bg-sport-orange/15 ring-1 ring-sport-orange/40" : ""
               }`}
             >
               <span
                 className={`font-sans text-[9px] font-bold tracking-wider ${
-                  d === 4 ? "text-neon-lime" : "text-on-surface-variant/60"
+                  d === 4 ? "text-sport-orange" : "text-on-surface-variant/60"
                 }`}
               >
                 D{d}
               </span>
               <span className="mt-1 flex items-center justify-center h-2.5">
                 {d < 4 ? (
-                  <Check size={9} strokeWidth={4} className="text-neon-lime" />
+                  <Check size={9} strokeWidth={4} className="text-sport-orange" />
                 ) : (
                   <span className="w-1 h-1 rounded-full bg-on-surface-variant/30" />
                 )}
@@ -73,18 +73,18 @@ export function DayScreen() {
               <div
                 key={ex.n}
                 className={`flex items-center gap-2.5 p-2 border ${
-                  ex.done ? "border-neon-lime/25 bg-neon-lime/5" : "border-transparent bg-surface"
+                  ex.done ? "border-sport-orange/25 bg-sport-orange/5" : "border-transparent bg-surface"
                 }`}
               >
                 <span
                   className={`w-5 h-5 flex items-center justify-center font-sans text-[9px] font-bold shrink-0 ${
-                    ex.done ? "bg-neon-lime/20 text-neon-lime" : "bg-surface-container-high text-on-surface-variant"
+                    ex.done ? "bg-sport-orange/20 text-sport-orange" : "bg-surface-container-high text-on-surface-variant"
                   }`}
                 >
                   {ex.done ? <Check size={9} strokeWidth={4} /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className={`block font-sans text-[11px] font-semibold truncate ${ex.done ? "text-neon-lime" : "text-on-surface"}`}>
+                  <span className={`block font-sans text-[11px] font-semibold truncate ${ex.done ? "text-sport-orange" : "text-on-surface"}`}>
                     {ex.n}
                   </span>
                   <span className="block font-sans text-[9px] text-on-surface-variant/60 truncate">{ex.meta}</span>
@@ -105,7 +105,7 @@ export function LoggerScreen() {
         <div className="bg-deep-charcoal border border-surface-container-high p-4">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-display text-lg uppercase text-on-surface leading-tight">Plank</h3>
-            <span className="font-sans text-[8px] font-bold uppercase tracking-widest text-neon-lime border border-neon-lime/40 px-1.5 py-0.5 shrink-0">
+            <span className="font-sans text-[8px] font-bold uppercase tracking-widest text-sport-orange border border-sport-orange/40 px-1.5 py-0.5 shrink-0">
               Timed
             </span>
           </div>
@@ -114,7 +114,7 @@ export function LoggerScreen() {
           </p>
 
           <div className="mt-3 aspect-video bg-surface border border-surface-container-high flex items-center justify-center">
-            <Timer size={26} className="text-neon-lime/50" />
+            <Timer size={26} className="text-sport-orange/50" />
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -130,13 +130,13 @@ export function LoggerScreen() {
               <span className="font-sans text-[8px] font-bold uppercase tracking-widest text-on-surface-variant/70">
                 Seconds
               </span>
-              <span className="mt-1 block bg-surface border-b-2 border-neon-lime px-2 py-1.5 font-display text-lg text-neon-lime">
+              <span className="mt-1 block bg-surface border-b-2 border-sport-orange px-2 py-1.5 font-display text-lg text-sport-orange">
                 45
               </span>
             </label>
           </div>
 
-          <div className="mt-3 bg-neon-lime text-surface font-display text-sm uppercase text-center py-2.5">
+          <div className="mt-3 bg-sport-orange text-surface font-display text-sm uppercase text-center py-2.5">
             Log Set 2
           </div>
         </div>
@@ -153,7 +153,7 @@ export function LoggerScreen() {
             <polyline
               points="10,55 50,46 90,38 130,24 170,12"
               fill="none"
-              stroke="#ccff00"
+              stroke="#ff9853"
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -161,7 +161,7 @@ export function LoggerScreen() {
             {[
               [10, 55], [50, 46], [90, 38], [130, 24], [170, 12],
             ].map(([cx, cy]) => (
-              <circle key={`${cx}`} cx={cx} cy={cy} r="3.5" fill="#ccff00" />
+              <circle key={`${cx}`} cx={cx} cy={cy} r="3.5" fill="#ff9853" />
             ))}
           </svg>
           <div className="flex justify-between font-sans text-[8px] text-on-surface-variant/50">
@@ -185,7 +185,7 @@ export function TypeChips() {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {types.map(({ label, meta, Icon }) => (
         <div key={label} className="border border-white/10 bg-white/[0.03] backdrop-blur-sm p-5">
-          <Icon size={24} className="text-neon-lime" />
+          <Icon size={24} className="text-sport-orange" />
           <h3 className="mt-3 font-display text-xl uppercase text-on-surface">{label}</h3>
           <p className="mt-1 font-sans text-sm text-on-surface-variant/70">{meta}</p>
         </div>

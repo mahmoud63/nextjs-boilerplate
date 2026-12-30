@@ -42,7 +42,7 @@ export default function HistoryChart({ history, type = "WEIGHTS" }: { history: E
   const previous = data.length > 1 ? data[data.length - 2].value : undefined;
 
   return (
-    <div className="border border-line">
+    <div className="chart-wrap">
       {/* Stats above the chart: the three numbers worth knowing before reading a line. */}
       <StatRow>
         <StatBlock
@@ -55,7 +55,7 @@ export default function HistoryChart({ history, type = "WEIGHTS" }: { history: E
         <StatBlock label="Sessions" value={data.length} />
       </StatRow>
 
-      <div className="h-[220px] w-full bg-panel border-t border-line p-3 pl-0">
+      <div className="h-[220px] w-full p-3 pl-0">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={chartMargin}>
             <CartesianGrid {...gridProps} />

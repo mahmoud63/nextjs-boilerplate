@@ -1,0 +1,139 @@
+/* Nutrition shares the workout masthead and uses a split diary on wide screens. */
+@media (min-width: 981px) and (max-width: 1150px) {
+  .workout-nav { gap:20px; }
+  .workout-nav a { gap:6px; }
+}
+@media (max-width: 880px) {
+  .workout-nav a[href="/settings"] {display:none}
+}
+.nutrition {font-variant-numeric:tabular-nums; min-width:0}
+.nutrition :where(input, select,textarea) { min-width:0; font-size:16px; }
+.nutrition :where(button, a, summary):focus-visible,.photo-select:focus-within { outline:2px solid var(--accent);outline-offset:3px }
+.nutrition button:disabled {cursor:default}
+.nutrition-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:clamp(40px,7vw,106px);align-items:start; padding-top:6px}
+.nutrition-layout > * {min-width:0}
+.nutrition h3 {font-size:19px; font-weight:750; letter-spacing:-.025em}
+.nut-row,.nut-date,.meal-line,.metric-row,.side-diff,.nutrition summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nut-row {flex-wrap:wrap}
+.nut-stack,.scan-tool {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.nut-label {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:700;font-size:14px;color:var(--fg-muted)}
+.nut-label select,.nut-label textarea {width:100%;background:var(--field);border:1px solid var(--line-strong);color:var(--fg);padding:12px;font-weight:500}
+.nut-label select {text-overflow:ellipsis}
+.nut-label textarea {resize:vertical}
+.nut-action,.nut-danger {display:inline-flex; align-items:center; gap:7px; font-size:14px; min-height:40px; color:var(--accent); font-weight:700;width:fit-content}
+.nut-danger,.nutrition [role=alert] {color:var(--danger);font-size:14px}
+.nut-copy,.nut-status,.nutrition [role=alert] {font-size:14px;color:var(--fg-muted);line-height:1.55;margin:10px 0 18px;overflow-wrap:anywhere}
+.nut-status,.nutrition [role=alert]{padding:10px 14px;border-left:2px solid var(--accent)}
+.nutrition [role=alert] {border-color:var(--danger);color:var(--danger)}
+.nut-copy a {color:var(--accent); text-decoration:underline;text-underline-offset:3px}
+.nut-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nut-fields.three {grid-template-columns:repeat(3,minmax(0,1fr))}
+.nut-fields .full {grid-column:1/-1}
+.nut-back {margin:-6px 0 18px}
+#gemini {scroll-margin-top:108px;}
+.gemini-settings .nut-stack p {margin:0}
+.nut-date {width:max-content;max-width:100%; margin-left:-10px;gap:4px}
+.nut-date button {width:44px;height:44px;display:grid;place-items:center;color:var(--fg-muted)}
+.nut-date label {font-size:17px;position:relative; font-weight:700;white-space:nowrap}
+.nut-date input {opacity:0;position:absolute;inset:0; width:100%;cursor:pointer;height:100%}
+.nut-date label:focus-within {outline:2px solid var(--accent)}
+.energy-tally {display:flex;align-items:baseline;gap:18px;margin-block:28px 20px}
+.energy-tally strong,.trend-value {font:400 clamp(70px,7.6vw,108px)/1.08 var(--font-display);transform:skew(-6deg);padding-left:.04em}
+.energy-tally span,.trend-value span {font:600 17px/1.3 var(--font-sans);color:var(--fg-muted)}
+.calorie-track {height:20px;background:var(--field);transform:skew(-12deg);margin:0 3px 8px;mask-image:repeating-linear-gradient(to right,black 0 calc(2.5% - 3px),transparent calc(2.5% - 3px) 2.5%)}
+.calorie-track span {display:block;background:var(--accent-fill);height:100%}
+.energy .nut-row {font-size:15px;font-weight:600}
+.goal-form {margin:14px 0 24px;padding:20px;background:var(--panel);border-radius:14px}
+.daily-macros {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 0;margin-top:16px;border-block:1px solid var(--line)}
+.daily-macros span {display:block;text-transform:capitalize;color:var(--fg-muted);font-weight:500;font-size:14px}
+.daily-macros strong {font-weight:750;font-size:clamp(20px,2vw,26px)}
+.energy-week {margin-top:34px}
+.day-bars {display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:14px}
+.day-bars button {font-size:13px;display:grid;gap:8px;justify-items:center;font-weight:650;color:var(--fg-muted)}
+.day-bars small {font-size:12px;font-weight:500}
+.day-bars span {display:block;background:var(--field);position:relative;height:92px;width:min(31px,86%);border-radius:5px}
+.day-bars i,.day-bars b {position:absolute;inset:auto 0 0;border-radius:5px;background:var(--fg-dim)}
+.day-bars b {inset-inline:-3px;height:2px;background:var(--line-strong)}
+.day-bars button[aria-current],.day-bars button:hover {color:var(--accent)}
+.day-bars button[aria-current] i,.day-bars button:hover i {background:var(--accent-fill)}
+.diary > .nut-row {padding-bottom:20px;border-bottom:1px solid var(--line)}
+.nut-empty {margin:45px auto;text-align:center;color:var(--fg-muted);max-width:31ch;font-size:15px}
+.nut-empty svg,.first-report svg {color:var(--accent)}
+.nut-empty svg {margin:0 auto 16px}
+.nut-empty h3 {margin-bottom:6px;color:var(--fg)}
+.meal-line {width:100%;text-align:left;padding-block:21px;border-bottom:1px solid var(--line)}
+.meal-line span {display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.meal-line strong {font-size:18px}
+.meal-line small,.metric-row small,.regions small {font-size:13px;display:block;color:var(--fg-dim);font-weight:500}
+.meal-line b {white-space:nowrap;font-size:15px}
+.meal-line svg {color:var(--accent)}
+.item-editor {border-block:1px solid var(--line);padding:20px 0;min-width:0}
+.scan-tool {margin-block:20px}
+.scan-tool p {margin:0}
+.photo-select {display:flex;align-items:center;justify-content:center;gap:10px;min-height:92px;border-radius:14px;border:1px dashed var(--line-strong);color:var(--accent);font-weight:750;background:var(--panel);cursor:pointer}
+.photo-select:hover {border-color:var(--accent)}
+.scan-preview {width:100%;height:clamp(180px,36vh,410px);background:var(--panel) center/contain no-repeat;border-radius:12px}
+.first-report {padding-block:22px}
+.first-report h2 {font-size:clamp(38px,4.5vw,64px);margin-block:18px}
+.first-report p {max-width:45ch;color:var(--fg-muted);margin:6px 0 21px}
+.first-report button svg {color:inherit}
+.report-intro h3 {padding-top:15px;border-top:1px solid var(--line)}
+.report-picker {align-items:flex-end;margin:0 0 32px}
+.report-picker label {width:min(100%,340px)}
+.trend-value {width:fit-content; font-size:58px; margin:24px 0 12px}
+.metric-row {width:100%;min-height:56px;padding:13px 0;font-size:15px;font-weight:600;text-align:left;border-top:1px solid var(--line)}
+.metric-row>span:first-child {flex:1}
+.metric-row>span:nth-child(3) {width:56px;text-align:right;color:var(--fg-muted);font-size:14px}
+.metric-row[aria-pressed=true],.metric-row:hover {color:var(--accent)}
+.metric-row strong {font-size:18px}
+.metric-row strong small {display:inline}
+.regions {margin-top:14px;width:100%;text-align:right;font-size:15px}
+.regions th,.regions td {border-bottom:1px solid var(--line);padding-block:11px}
+.regions th:first-child {text-align:left}
+.regions thead {color:var(--fg-muted)}
+.side-diff {font-size:14px;padding:5px 0}
+.report-goal {border-top:1px solid var(--line);padding-block:24px}
+.report-goal span {font-size:14px;color:var(--fg-muted)}
+.full-report {margin-top:44px}
+.nutrition details {border-bottom:1px solid var(--line)}
+.nutrition summary {min-height:60px;padding-block:10px;font-weight:700}
+.nutrition summary small {font-size:13px;font-weight:500;color:var(--fg-dim);margin-left:auto;white-space:nowrap}
+.nutrition summary::after {content:"+";color:var(--accent);font-size:21px}
+.nutrition details[open] summary::after {content:"−"}
+.nutrition details .nut-fields {padding-bottom:22px}
+.nutrition dl {padding:0 0 20px}
+.nutrition dl div {display:grid;grid-template-columns: minmax(130px,36%) 1fr;gap:12px;padding-block:9px;font-size:15px}
+.nutrition dt {color:var(--fg-muted)}
+.nutrition dd {overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+@media(min-width:801px) {
+  .report-edit > section {position:sticky;top:95px;max-height:calc(100dvh - 120px);overflow:auto;padding-right:6px}
+}
+@media(max-width:800px) {
+  .nutrition-layout {grid-template-columns:minmax(0,1fr);gap:28px}
+  .nutrition .page-heading {gap:8px;padding-bottom:12px}
+  .nutrition .page-heading h1 {font-size:39px}
+  .nutrition .heading-tools a {font-size:13px}
+  .energy {display:contents}
+  .energy-tally {margin:2px 0 0;gap:12px}
+  .nutrition-layout:has(.energy) {gap:10px}
+  .energy-week {order:2;margin-top:24px}
+  .daily-macros {margin-top:4px;padding-block:14px}
+  .diary {margin-top:16px}
+  .nut-empty {margin:26px auto 10px}
+  .nut-empty svg {display:none}
+  .nut-copy {margin-bottom:10px}
+  .nut-fields {gap:10px}
+  .nutrition .subhead {font-size:25px}
+  .nut-date label {font-size:16px}
+  .report-picker label {flex:1;min-width:164px}
+  .report-picker button {padding-inline:13px;font-size:14px}
+  .report-picker select {font-size:14px;padding-inline:6px}
+  .nutrition .nut-back {margin-bottom:12px}
+  .nutrition .day-bars small {font-size:11px}
+  .gemini-settings .nut-fields {grid-template-columns:1fr}
+}
+@media(max-width:380px) {
+  .nutrition .page-heading h1 {font-size:34px}
+  .nutrition .heading-tools a,.energy .nut-row,.energy .nut-action {font-size:12px}
+  .nutrition .nut-fields:not(.three) {grid-template-columns:1fr}
+}

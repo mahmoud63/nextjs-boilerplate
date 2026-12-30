@@ -1,16 +1,25 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { updateSessionStatus } from "@/app/actions";
 import { Check, FastForward } from "lucide-react";
 import { Button } from "@/components/ui";
 
-export default function SessionActionButtons({ dayName, currentStatus, hasAnyProgress }: { dayName: string, currentStatus?: string | null, hasAnyProgress?: boolean }) {
+export default function SessionActionButtons({
+  dayName,
+  currentStatus,
+}: {
+  dayName: string;
+  currentStatus?: string | null;
+}) {
   const [isPending, startTransition] = useTransition();
 
+  const [error, setError] = useState(false);
   const handleStatusUpdate = (status: "COMPLETED" | "SKIPPED") => {
     startTransition(async () => {
-      const res = await updateSessionStatus(dayName, status);
+      setError(false);
+      const res = await updateSessionStatus(dayName, status).catch(() => ({ success: false }));
+      if (!res?.success) setError(true);
 
       // The dashboard picks the next unfinished day only when no ?day= is pinned in
       // the URL. Reopening the app restores the last URL, so a finished day would
@@ -26,14 +35,11 @@ export default function SessionActionButtons({ dayName, currentStatus, hasAnyPro
   const isSkipped = currentStatus === "SKIPPED";
   const isDisabled = isPending || isCompleted || isSkipped;
 
-  /* Both actions stay monochrome. The active exercise row above already spends the
-     screen's lime, and two lime CTAs would flatten the hierarchy it creates. */
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
       <Button
         variant="secondary"
-        size="lg"
-        fullWidth
+        size="md"
         onClick={() => handleStatusUpdate("COMPLETED")}
         disabled={isDisabled}
         loading={isPending}
@@ -42,10 +48,14 @@ export default function SessionActionButtons({ dayName, currentStatus, hasAnyPro
         {isPending ? "Updating" : isCompleted ? "Completed" : "Mark day complete"}
       </Button>
 
+      {error && (
+        <p role="alert" className="text-danger text-sm">
+          Couldn’t update your day. Try again.
+        </p>
+      )}
       <Button
         variant="ghost"
         size="md"
-        fullWidth
         onClick={() => handleStatusUpdate("SKIPPED")}
         disabled={isDisabled}
         loading={isPending}

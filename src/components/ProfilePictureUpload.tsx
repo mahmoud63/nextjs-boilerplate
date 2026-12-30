@@ -21,6 +21,7 @@ export default function ProfilePictureUpload({
   weight: number;
 }) {
   const [isPending, startTransition] = useTransition();
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,15 +51,15 @@ export default function ProfilePictureUpload({
   };
 
   return (
-    <div className="border border-line">
-      <div className="bg-panel p-4 flex items-center gap-4">
+    <div className="athlete-card">
+      <div className="athlete-details">
         {/* The avatar keeps its circle — the single intentional exception to radius 0. */}
         <label className="relative group shrink-0 cursor-pointer">
-          <span className="block w-16 h-16 rounded-full bg-field text-fg-dim overflow-hidden border border-line-strong">
-            {currentUrl ? (
+          <span className="block w-20 h-20 rounded-full bg-field text-fg-dim overflow-hidden border border-line-strong">
+            {currentUrl && currentUrl !== brokenUrl ? (
               <img
                 src={`/api/blob?url=${encodeURIComponent(currentUrl)}`}
-                alt="Profile"
+                alt="Profile" onError={() => setBrokenUrl(currentUrl)}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -67,7 +68,7 @@ export default function ProfilePictureUpload({
               </span>
             )}
           </span>
-          <span className="absolute inset-0 rounded-full bg-black/65 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="absolute inset-0 rounded-full bg-black/65 flex items-center justify-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 transition-opacity">
             {isPending ? (
               <PendingBars className="h-3 w-5 text-accent" />
             ) : (
@@ -77,20 +78,20 @@ export default function ProfilePictureUpload({
           <input
             type="file"
             accept="image/*"
-            className="hidden"
+            aria-label="Change profile photo" className="sr-only"
             onChange={handleUpload}
             disabled={isPending}
           />
         </label>
 
         <div className="min-w-0">
-          <p className="font-display text-title-md uppercase text-fg truncate">
+          <p className="text-2xl font-bold text-fg break-words">
             {name || email}
           </p>
-          <p className="mt-0.5 font-mono text-data-sm text-fg-dim truncate">{email}</p>
+          <p className="mt-0.5 text-data-sm text-fg-dim break-all">{email}</p>
           {error && <p className="mt-1.5 text-body-sm text-danger">{error}</p>}
-          <p className="mt-1.5 text-body-sm text-fg-dim sm:hidden">
-            Tap image to change (max 3MB)
+          <p className="mt-1.5 text-body-sm text-fg-dim">
+            Select photo to change · 3 MB max
           </p>
         </div>
       </div>

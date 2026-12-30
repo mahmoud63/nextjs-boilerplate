@@ -24,7 +24,7 @@ export default function ResetCycleButton() {
         onClick={() => setIsModalOpen(true)}
         loading={isPending}
         icon={!isPending ? <RefreshCcw size={14} /> : undefined}
-        title="Start next week"
+        title="Start new cycle"
       >
         New cycle
       </Button>
@@ -34,8 +34,8 @@ export default function ResetCycleButton() {
         onClose={() => setIsModalOpen(false)}
         onConfirm={handleReset}
         title="Start new cycle"
-        message="Reset your dashboard for a new week? Your old sessions are saved to History."
-        confirmText="Yes, start new week"
+        message="Start a new cycle with all training days open? Your previous sessions stay in History."
+        confirmText="Start new cycle"
       />
     </>
   );

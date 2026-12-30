@@ -1,11 +1,11 @@
 {
   "name": "Beast Tracker",
   "short_name": "Beast Tracker",
-  "description": "Track your daily exercise routine and unleash your inner beast.",
+  "description": "Build a training routine, log each set and follow your progress over time.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e0e0e",
-  "theme_color": "#0e0e0e",
+  "background_color": "#0e0f10",
+  "theme_color": "#0e0f10",
   "icons": [
     {
       "src": "/icon",

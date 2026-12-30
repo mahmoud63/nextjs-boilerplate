@@ -9,7 +9,7 @@ const VARIANTS: Record<ChipVariant, string> = {
      nothing routine. */
   accent: "bg-accent-fill text-on-accent",
   outline: "border border-line-strong text-fg-muted",
-  danger: "bg-danger-fill text-danger",
+  danger: "bg-danger-fill text-on-danger",
 };
 
 export function Chip({
@@ -26,7 +26,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-2 py-1 text-eyebrow uppercase whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold break-words",
         VARIANTS[variant],
         className,
       )}
