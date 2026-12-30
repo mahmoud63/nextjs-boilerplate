@@ -27,6 +27,9 @@ model User {
   meals           Meal[]
   bodyReports     BodyReport[]
   trainingReview  TrainingReview?
+  coachInvite     CoachInvite?
+  coachLink       CoachingLink?    @relation("Trainee")
+  trainees        CoachingLink[]   @relation("Coach")
 }
 
 model Session {
@@ -198,4 +201,32 @@ model TrainingReview {
   generatedAt DateTime @default(now())
   model       String
   data        Json
+}
+
+// The two _id constraints enforce one live code per coach and one coach per trainee.
+model CoachInvite {
+  coachId String @id @map("_id") @db.ObjectId
+  coach   User   @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  code    String
+  uses    Int    @default(0)
+
+  @@index([code])
+}
+
+model CoachingLink {
+  traineeId String   @id @map("_id") @db.ObjectId
+  trainee   User     @relation("Trainee", fields: [traineeId], references: [id], onDelete: Cascade)
+  coachId   String   @db.ObjectId
+  coach     User     @relation("Coach", fields: [coachId], references: [id], onDelete: Cascade)
+  // New on every connection so stale pages cannot act on a later reconnection.
+  link      String
+  joinedAt  DateTime @default(now())
+  revision  Int      @default(0)
+  lastPlan  String?
+  lastPlanId String?  @db.ObjectId
+  lastGoal  Int?
+  goalDay   String?
+  goalOnce  Boolean?
+
+  @@index([coachId, link])
 }

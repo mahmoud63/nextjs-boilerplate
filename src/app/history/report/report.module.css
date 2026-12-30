@@ -72,3 +72,14 @@
  .cover {padding:23px}
  .bar a {font-size:13px}
 }
+
+.coverage {margin-top:36px;padding:26px 0;border-top:1px solid var(--line)}
+.coverage>div {display:grid;grid-template-columns:minmax(90px,25%) minmax(45px,1fr) 124px;align-items:center;gap:18px;padding-block:10px}
+.coverage>div>span {display:block;background:var(--line);height:8px;border-radius:6px;overflow:hidden}
+.coverage i {display:block;height:100%;background:var(--accent-fill)}
+.coverage small {text-align:right}
+@media(max-width:600px){
+ .coverage>div{gap:10px;grid-template-columns:minmax(80px,28%) minmax(34px,1fr) 104px;font-size:14px}
+ .coverage small{font-size:12px}
+ .tip {padding-block:8px;margin-top:12px}
+}

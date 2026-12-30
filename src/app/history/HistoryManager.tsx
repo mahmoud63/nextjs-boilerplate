@@ -4,6 +4,7 @@ import { useState, useTransition, useEffect } from "react";
 import { logWeight, getWorkoutHistory } from "@/app/actions";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import {
+  ChartNoAxesCombined,
   Plus,
   Scale,
   Calendar,
@@ -18,7 +19,17 @@ import {
 
 import ExerciseChart from "./ExerciseChart";
 import { describeSetLoose, type SetLog } from "@/lib/exerciseTypes";
-import { Button, Card, Tabs, Field, PageTitle, PendingBars, StatBlock, StatRow } from "@/components/ui";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Tabs,
+  Field,
+  PageTitle,
+  PendingBars,
+  StatBlock,
+  StatRow,
+} from "@/components/ui";
 import { chartMargin, gridProps, lineProps, tooltipProps, xAxisProps, yAxisProps } from "@/lib/chartTheme";
 
 type WeightLog = {
@@ -155,7 +166,15 @@ export default function HistoryManager({
 
   return (
     <div className="progress-page">
-      <PageTitle title="History" eyebrow="Your progress" />
+      <PageTitle
+        title="History"
+        eyebrow="Your progress"
+        right={
+          <ButtonLink href="/history/report" variant="secondary" icon={<ChartNoAxesCombined size={17} />}>
+            Training report
+          </ButtonLink>
+        }
+      />
       <Tabs
         items={[
           { value: "training", label: "Training" },

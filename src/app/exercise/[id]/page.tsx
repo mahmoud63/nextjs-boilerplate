@@ -1,5 +1,8 @@
 import { getExerciseHistory, getTodaySession, getExerciseConfig, getAllRoutineDays } from "@/app/actions";
 import Link from "next/link";
+import { latestReview, isRecentSession } from "@/lib/training/store";
+import { nextLabel } from "@/lib/training/analysis";
+import styles from "@/app/history/report/report.module.css";
 import { ChevronLeft, Link as LinkIcon, ExternalLink } from "lucide-react";
 import SetLogger from "./SetLogger";
 import HistoryChart from "./HistoryChart";
@@ -26,9 +29,10 @@ export default async function ExercisePage({
 
   const parent = daysResult.data?.find((d) => (dayName ? d.dayName === dayName : d.exerciseIds.includes(id)));
   const activeDayName = dayName || parent?.dayName || "Unknown Day";
-  const [historyResult, sessionResult] = await Promise.all([
+  const [historyResult, sessionResult, review] = await Promise.all([
     getExerciseHistory(exercise.name),
     getTodaySession(activeDayName),
+    exercise.userId ? latestReview(exercise.userId) : null,
   ]);
   const history = historyResult.data ?? [];
   const current = sessionResult.data?.exercises.find((log) => log.exerciseName === exercise.name);
@@ -48,6 +52,16 @@ export default async function ExercisePage({
   const exerciseType = normalizeType(exercise.type);
   const unitLabel = exerciseType === "CARDIO" ? "Rounds" : "Sets";
   const lastSet = history.at(-1)?.sets.at(-1);
+  const suggestion = review?.exercises.find((m) => m.name === exercise.name && m.kind === exerciseType);
+  const changed =
+    review && history.some((log) => new Date(log.date).getTime() > Date.parse(review.generatedAt));
+  const showSuggestion =
+    suggestion &&
+    !changed &&
+    isRecentSession(suggestion.lastDay) &&
+    !current?.sets.length &&
+    history.length > 0 &&
+    suggestion.target === exercise.sets + " × " + exercise.reps;
 
   return (
     <div className="exercise-page animate-rise">
@@ -74,6 +88,22 @@ export default async function ExercisePage({
               {exercise.targetWeight && <Chip>{exercise.targetWeight}</Chip>}
               {exercise.rpe && <Chip>RPE {exercise.rpe}</Chip>}
             </div>
+          )}
+          {history.length > 0 && (
+            <Link
+              className={styles.tip}
+              href={showSuggestion ? "/history/report#movement-" + suggestion.ref : "/history/report"}
+            >
+              {showSuggestion ? (
+                <>
+                  <span>Gemini · Next session</span>
+                  <strong>{nextLabel(suggestion.decision, suggestion.nextKg, suggestion.kind)}</strong>
+                </>
+              ) : (
+                <span>Training report &amp; next weights</span>
+              )}
+              <ExternalLink size={15} />
+            </Link>
           )}
         </section>
         <section className="logging">

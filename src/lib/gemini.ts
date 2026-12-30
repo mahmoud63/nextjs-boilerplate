@@ -28,9 +28,10 @@ export function modelOutput(body: unknown): unknown {
 
 // Both the photo scanner and the training report use stateless interactions.
 export async function generateJson<T>(
- key:string, models:string[],
- request:{input:unknown;schema:object;parse:(body:unknown)=>T;invalid:string}
-){
+  key: string,
+  models: string[],
+  request: { input: unknown; schema: object; parse: (body: unknown) => T; invalid: string },
+) {
   const attempted: string[] = [];
   let message = "";
   for (const model of new Set(models.filter(Boolean))) {
@@ -58,7 +59,7 @@ export async function generateJson<T>(
         throw new Retry("Gemini quota reached. Try later or choose another model.");
       if (response.status === 404) throw new Retry("This model is unavailable. Choose another model.");
       if (response.status === 403 || response.status === 400)
-        throw new Retry("Google declined this request. Check your key, model access and image.");
+        throw new Retry("Google declined this request. Check your key and model access.");
       if (!response.ok) throw new Retry("Gemini is unavailable. Try again.");
       return { ok: true as const, model, attempted, data: request.parse(await response.json()) };
     } catch (error) {
@@ -66,7 +67,7 @@ export async function generateJson<T>(
       if (error instanceof Retry) message = error.message;
       else if (error instanceof TypeError || (error instanceof Error && error.name === "TimeoutError"))
         message = "Couldn’t reach Gemini. Retry or change models.";
-      else message=request.invalid;
+      else message = request.invalid;
     }
   }
   return { ok: false as const, error: message, attempted };

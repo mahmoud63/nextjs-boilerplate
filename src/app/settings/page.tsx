@@ -75,6 +75,7 @@ export default async function SettingsPage() {
         </Link>
       )}
 
+      <Link className="account-link" href="/coaching">Coaching &amp; trainees <ChevronRight size={16} /></Link>
       <Link className="account-link" href="/about">About Beast Tracker <ChevronRight size={16} /></Link>
       </aside>
       <section className="settings-forms">

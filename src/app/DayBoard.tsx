@@ -136,6 +136,11 @@ export default function DayBoard({ routine, totalDays }: { routine: Workout; tot
               <ChevronRight size={19} />
             </Link>
           ))}
+        {complete && !isRestDay && (
+          <Link href="/history/report" className="nut-action my-3">
+            Review training &amp; next weights <ChevronRight size={16} />
+          </Link>
+        )}
         <SessionActionButtons dayName={dayName} currentStatus={status} />
       </section>
     </>

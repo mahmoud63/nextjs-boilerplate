@@ -26,7 +26,9 @@ export default function GeminiSettings({ initial }: { initial: GeminiOptions }) 
       const next = typeof result.data === "boolean" ? defaultOptions : result.data;
       setOptions(next);
       form.reset();
-      setMessage(remove ? "Key removed." : "Preferences saved. Your key will be checked on the next scan.");
+      setMessage(
+        remove ? "Key removed." : "Preferences saved. Your key will be checked on the next Gemini request.",
+      );
     } catch {
       setMessage("Couldn’t save your preferences. Try again.");
     } finally {
@@ -48,8 +50,8 @@ export default function GeminiSettings({ initial }: { initial: GeminiOptions }) 
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
             Google AI key
           </a>{" "}
-          to scan meals and InBody reports. The key is encrypted on the server. You can still enter everything
-          manually.
+          for training reports, meal photos and InBody scans. The key is encrypted on the server. You can
+          still enter everything manually.
         </p>
         <form
           key={JSON.stringify(options)}
@@ -111,6 +113,9 @@ export default function GeminiSettings({ initial }: { initial: GeminiOptions }) 
             )}
           </div>
           {message && <p role="status">{message}</p>}
+          <Link className="nut-action" href="/history/report">
+            Open training report →
+          </Link>
           <Link className="nut-action" href="/nutrition">
             Open Nutrition →
           </Link>

@@ -1,5 +1,26 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Coaching
+
+Open **Coaching** in the signed-in navigation or go to `/coaching`. Any active account can coach multiple people and have one coach of its own. Generate a code and share it privately. The trainee uses **My coach → Check code**, checks the name and reviews the permissions before selecting **Connect & share**. Replace the code or turn off invites to prevent future joins with that code. Either person can disconnect. A new connection requires a new confirmation.
+
+- **Workouts** shows the current plan and previous sessions, including sets, reps, weights and timed work. Pick one of your routines with exercises. **Assign and start** begins a new cycle. **Add to library** leaves the current cycle alone. Both make independent copies of the day schedule, exercise settings and notes. Uploaded media and exercise reference links are excluded. Previous routines and logs stay with the trainee.
+- **Report** shows the latest saved training review. Viewing it does not call Gemini or share the trainee’s key.
+- **Meals** shows food, quantities, calories and recorded macros. Targets can apply to one date or take effect going forward. A new ongoing target clears a one-day override on the same date. Later scheduled goals are preserved.
+- **InBody** shows saved measurements and changes from the preceding scan. Meal notes, scan names, device details and free-text scan annotations are excluded.
+
+The Prisma models use MongoDB's built-in document IDs to enforce one invite per coach and one incoming coaching link per trainee. Use a replica set or Atlas for transactions and regenerate Prisma Client after updating. The schema includes lookup indexes on the new collections. Use the project’s normal schema sync process to apply indexes. No new environment variables are required.
+
+Run `npm run test:coaching` for the connection, data sharing, routine copying and target checks.
+
+## Training reports
+
+Open **History → Training report** to review the last 4, 8 or 12 weeks. The report uses the Google key and models configured in Settings. Generation is on demand. The server sends exercise names, target muscles, current targets, logged dates, reps, loads, durations, distances, unlogged planned movements, training goal and computed progression options. Account information, photos, notes and body measurements are excluded. The newest validated report replaces the previous one. Resetting the training cycle preserves history. Wiping workout history removes the report.
+
+The app matches historical logs by exercise name. Conflicting prescriptions or unrecognized movements are marked for review. One session is a baseline. The two most recent sessions must be on different UTC dates in the past three weeks with consistent loads and complete set counts for a load change. A fixed target requires an extra rep per set, and ranges require the top of the range. Increases use half-kilogram steps capped at 5%. These conservative app rules are informed by [ACSM progression guidance](https://pubmed.ncbi.nlm.nih.gov/11828249/). Compare performance within each exercise and review the suggestions before using them.
+
+Run `npm run test:training` for the training rules, privacy boundaries and simulated model responses.
+
 ## Nutrition and InBody
 
 Set `DATABASE_URL` for Prisma, run `npm install`, and use `npx prisma generate` after schema changes. The MongoDB models for meals, targets, reports and Gemini preferences are additive. Include the declared indexes when applying the Prisma schema to a deployment.

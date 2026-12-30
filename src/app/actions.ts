@@ -1,6 +1,7 @@
 "use server";
 
 import prisma from "@/lib/db";
+import { completedTargets } from "@/lib/workoutStatus";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { cookies } from "next/headers";
@@ -21,14 +22,27 @@ function verifyPassword(password: string, hash: string): boolean {
   return key === derivedKey.toString('hex');
 }
 
+// A transient MongoDB read timeout can otherwise block sign-in or opening
+// a page after the database has been idle. Never replay session writes.
+async function readAccount<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "P2010" && /I\/O error: timed out/i.test(error.message)) {
+      return read();
+    }
+    throw error;
+  }
+}
+
 export async function getCurrentUser() {
   const token = (await cookies()).get('session_token')?.value;
   if (!token) return null;
 
-  const session = await prisma.session.findUnique({
+  const session = await readAccount(() => prisma.session.findUnique({
     where: { token },
     include: { user: true }
-  });
+  }));
 
   if (!session || session.expiresAt < new Date()) {
     return null;
@@ -38,7 +52,7 @@ export async function getCurrentUser() {
 
 export async function login(email: string, password: string) {
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await readAccount(() => prisma.user.findUnique({ where: { email } }));
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return { success: false, error: "Invalid email or password" };
     }
@@ -63,8 +77,8 @@ export async function login(email: string, password: string) {
     
     return { success: true };
   } catch (error) {
-    console.error("Login error:", error);
-    return { success: false, error: "An error occurred during login" };
+    console.error("Login failed", error instanceof Error && "code" in error ? error.code : "unknown");
+    return { success: false, error: "Couldn’t reach your account. Try signing in again." };
   }
 }
 
@@ -230,7 +244,7 @@ export async function logSet(data: {
       });
     }
 
-    await prisma.exerciseLog.update({
+    const saved = await prisma.exerciseLog.update({
       where: { id: exerciseLog.id },
       data: {
         sets: {
@@ -244,6 +258,35 @@ export async function logSet(data: {
         },
       },
     });
+
+    // Save completion before this plan is replaced. A failed status refresh
+    // must not prompt the athlete to submit an already saved set twice.
+    if (session.status === "PENDING") {
+      try {
+        const day = await prisma.routineDay.findFirst({
+          where: {
+            userId: user.id, dayName: session.dayName, isRestDay: false,
+            exerciseIds: { has: data.exerciseId },
+            routineProfile: { is: { userId: user.id, isActive: true } }
+          },
+          select: { exercises: { where: { userId: user.id }, select: { id: true, name: true, sets: true } } }
+        });
+        const target = day?.exercises.find(ex => ex.id === data.exerciseId);
+        if (day && target && saved.sets.length >= target.sets) {
+          const logs = await prisma.exerciseLog.findMany({
+            where: { workoutSessionId: session.id },
+            select: { exerciseName: true, sets: true },
+          });
+          if (completedTargets(day.exercises, logs)) {
+            await prisma.workoutSession.update({
+              where: { id: session.id, userId: user.id }, data: { status: "COMPLETED" },
+            });
+          }
+        }
+      } catch {
+        console.warn("Set saved. Could not refresh workout completion.");
+      }
+    }
 
     revalidatePath(`/exercise/${data.exerciseId}`);
     revalidatePath(`/`); // Revalidate dashboard to update completion statuses
@@ -1087,7 +1130,7 @@ export async function getWorkoutHistory(query: string = "", skip: number = 0, ta
 
     const history = sessions.map(session => {
       const statusLog = session.exercises.find(e => e.exerciseName.startsWith("SYSTEM_STATUS_"));
-      const status = statusLog ? statusLog.exerciseName.replace("SYSTEM_STATUS_", "") : "PENDING";
+      const status = statusLog ? statusLog.exerciseName.replace("SYSTEM_STATUS_", "") : session.status;
       const realExercises = session.exercises.filter(e => !e.exerciseName.startsWith("SYSTEM_STATUS_"));
 
       return {

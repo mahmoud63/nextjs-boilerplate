@@ -1,10 +1,16 @@
 /* Nutrition shares the workout masthead and uses a split diary on wide screens. */
-@media (min-width: 981px) and (max-width: 1150px) {
+@media (min-width: 981px) and (max-width: 1270px) {
   .workout-nav { gap:20px; }
   .workout-nav a { gap:6px; }
 }
-@media (max-width: 880px) {
+@media (min-width: 801px) and (max-width: 1150px) {
+  .workout-nav svg { display:none; }
+}
+@media (max-width: 920px) {
   .workout-nav a[href="/settings"] {display:none}
+}
+@media(max-width: 420px) {
+  .workout-nav a {font-size:10px;}
 }
 .nutrition {font-variant-numeric:tabular-nums; min-width:0}
 .nutrition :where(input, select,textarea) { min-width:0; font-size:16px; }
