@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Prisma, PlannedMeal } from "@prisma/client";
 import { coachTree } from "../src/lib/coachTree";
-import { planChange, plannedDays, weekStart } from "../src/lib/nutrition/plans";
+import { datedMeals, libraryCommand, templateInput } from "../src/lib/nutrition/library";
+import { writeLibrary, loadLibrary } from "../src/lib/nutrition/libraryStore";
+import { planRequest, planChange, plannedDays, weekStart } from "../src/lib/nutrition/plans";
 import { changeWeek, plannerOwner, eatPlan, toEntry } from "../src/lib/nutrition/planStore";
 import { progress, trainingSessions, estimateMax } from "../src/lib/progress";
 
@@ -209,4 +211,95 @@ test("daily totals and weekly weights ignore gaps, respect overrides and prefer 
   assert.equal(p.trainingKcal, 1900);
   assert.equal(p.otherKcal, 2200);
   assert.equal(p.gap, 100);
+});
+
+const template = templateInput.parse({
+  weekly: true,
+  name: "Gym week",
+  items: [
+    { weekday: 0, ...food },
+    { weekday: 6, ...food },
+  ],
+});
+test("a trainee plan never silently falls back to the coach's personal calendar", () => {
+  assert.equal(planRequest.safeParse({ scope: "trainee", day }).success, false);
+  assert.equal(planRequest.safeParse({ scope: "trainee", day, link: "" }).success, false);
+  assert.equal(planRequest.safeParse({ scope: "personal", day, link }).success, false);
+  assert.equal(planRequest.safeParse({ scope: "personal", day }).success, true);
+  assert.equal(libraryCommand.safeParse({ kind: "assign", ref, day }).success, false);
+  assert.equal(templateInput.safeParse({ ...template, items: [] }).success, false);
+  assert.equal(
+    templateInput.safeParse({ ...template, items: [{ ...food, calories: 0, weekday: 4 }] }).success,
+    false,
+  );
+  assert.equal(templateInput.safeParse({ ...template, weekly: false }).success, false);
+});
+test("weekly copies follow the chosen Monday across years, single meals repeat only inside one week", () => {
+  assert.deepEqual(
+    datedMeals(template, day, []).map((m) => m.day),
+    ["2026-12-28", "2027-01-03"],
+  );
+  const single = templateInput.parse({ name: food.name, weekly: false, items: [{ ...food, weekday: 0 }] });
+  assert.deepEqual(
+    datedMeals(single, day, [day, "2026-12-31"]).map((m) => m.day),
+    [day, "2026-12-31"],
+  );
+  assert.deepEqual(datedMeals(single, day, ["2027-01-04"]), []);
+});
+test("assignment checks the template owner, revision and live link, and produces independent copies", async () => {
+  const secondLink = "f".repeat(24),
+    secondId = "1".repeat(24);
+  const saved = { ...template, ...ref, ownerId: coach };
+  const target = new Map([
+    [link, trainee],
+    [secondLink, secondId],
+  ]);
+  const scheduled: { name: string; userId: string; day: string; coachLink: string }[] = [];
+  const db = {
+    coachingLink: {
+      findFirst: ({ where }: { where: { link: string; coachId: string } }) =>
+        target.has(where.link) && where.coachId === coach
+          ? { trainee: { id: target.get(where.link), isActive: true } }
+          : null,
+      updateMany: () => ({ count: 1 }),
+    },
+    mealTemplate: {
+      findMany: ({ where }: { where: { ownerId: string } }) => (where.ownerId === coach ? [saved] : []),
+      findFirst: ({ where }: { where: typeof saved }) =>
+        where.ownerId === coach && where.revision === 0 && where.id === ref.id ? saved : null,
+      updateMany: ({ where }: { where: typeof saved }) => ({ count: where.ownerId === coach ? 1 : 0 }),
+      deleteMany: ({ where }: { where: typeof saved }) => ({ count: where.ownerId === coach ? 1 : 0 }),
+    },
+    plannedMeal: {
+      createMany: ({ data }: { data: typeof scheduled }) => scheduled.push(...data),
+      findMany: ({ where }: { where: { userId: string } }) =>
+        scheduled.filter((m) => m.userId === where.userId),
+    },
+  } as unknown as DB;
+  const assign = { kind: "assign" as const, ref, link, day, repeat: [] };
+  assert.deepEqual(await loadLibrary(db, trainee), []);
+  assert.equal((await loadLibrary(db, coach)).length, 1);
+  await assert.rejects(writeLibrary(db, trainee, { kind: "save", ref, value: template }));
+  await assert.rejects(writeLibrary(db, trainee, { kind: "remove", ref }));
+  await assert.rejects(writeLibrary(db, coach, { ...assign, ref: { ...ref, revision: 3 } }));
+  await assert.rejects(writeLibrary(db, coach, { ...assign, link: trainee }));
+  const result = await writeLibrary(db, coach, assign);
+  assert.equal(result.focusDay, "2026-12-28");
+  await assert.rejects(writeLibrary(db, coach, assign), /already/);
+  await writeLibrary(db, coach, { ...assign, link: secondLink });
+  assert.deepEqual(
+    scheduled.map((m) => m.userId),
+    [trainee, trainee, secondId, secondId],
+  );
+  assert.deepEqual(
+    scheduled.map((m) => m.coachLink),
+    [link, link, secondLink, secondLink],
+  );
+  scheduled[0].name = "Only Sam";
+  assert.equal(saved.items[0].name, food.name);
+  assert.equal(scheduled[2].name, food.name);
+  assert.equal("ownerId" in scheduled[0], false);
+  assert.equal("weekday" in scheduled[0], false);
+  target.delete(link);
+  await assert.rejects(writeLibrary(db, coach, assign));
 });

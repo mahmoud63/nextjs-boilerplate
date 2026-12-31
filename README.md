@@ -15,7 +15,11 @@ Run `npm run test:coaching` for the connection, data sharing, routine copying an
 
 ## Weekly meal planning
 
-Go to **Nutrition → Week plan** and choose yourself or a connected trainee. A coach can also start from **Coaching → Meals → Plan meals**. Pick a day, enter the meal and its calories, then select any additional days in that Monday–Sunday week. Copy a schedule to an empty following week. Each copy is editable independently. A coach can change their own unlogged assignments while connected. The owner can manage the entire plan. Disconnecting leaves the schedule with its owner.
+**Nutrition → Week plan** is your own calendar. For a client, open **Coaching → Trainee meal plans** and select a name, or click **Meal plan** beside a trainee. Pick a date and use **Custom meal** to assign a meal only to that person. You can repeat meals within a Monday–Sunday week. Copying forward to an empty week carries only your assignments when you are coaching.
+
+**Coaching → Meal library** stores your private meals and weekly templates separately from every calendar. Create a reusable meal with its calories, optional portion and protein. Build a named week with saved or custom meals. Choose **Assign**, check the trainee and dates, then confirm. The app adds independent copies, preserves existing meals and skips identical entries. Editing or deleting a template leaves previous assignments intact. Each trainee can manage their own plan. A connected coach can edit only the unlogged meals they assigned. Disconnecting leaves the schedule with the trainee.
+
+Regenerate Prisma Client after updating the schema. MealTemplate uses the existing MongoDB connection and a separate collection. Include its owner index in your normal deployment schema sync.
 
 Only the person eating can use **Calories → Mark eaten** or **Swap meal**. A swap accepts a photo or manual entry. The diary counts the saved food once. Removing that entry from the diary makes its planned slot available again. The new PlannedMeal collection uses the existing MongoDB connection.
 

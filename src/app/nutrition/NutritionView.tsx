@@ -6,7 +6,6 @@ import { Settings2 } from "lucide-react";
 import { PageTitle, Tabs } from "@/components/ui";
 import { localDay, type BodyEntry, type GeminiOptions } from "@/lib/nutrition/fields";
 import WeekPlanner from "./WeekPlanner";
-import type { PlannerPerson } from "@/lib/nutrition/plans";
 import Calories from "./Calories";
 import InBody from "./InBody";
 
@@ -15,24 +14,21 @@ export default function NutritionView({
   initialReports,
   startTab,
   initialDay,
-  initialLink,
-  people,
+  coaching,
 }: {
   options: GeminiOptions;
   initialReports: BodyEntry[];
   startTab: "body" | "plan" | "calories";
   initialDay: string;
-  initialLink: string;
-  people: PlannerPerson[];
+  coaching: boolean;
 }) {
   const [tab, setTab] = useState(startTab);
   const [reports, setReports] = useState(initialReports);
   const [day, setDay] = useState(initialDay);
-  const [planner, setPlanner] = useState(initialLink);
+
   function showPlan(date: string) {
     window.scrollTo(0, 0);
     setDay(date);
-    setPlanner("");
     setTab("plan");
     window.history.replaceState(null, "", "/nutrition?view=plan&day=" + date);
   }
@@ -61,15 +57,20 @@ export default function NutritionView({
             "",
             v === "calories"
               ? "/nutrition" + (day ? "?day=" + day : "")
-              : "/nutrition?view=" +
-                  v +
-                  (v === "plan" && planner ? "&link=" + planner : "") +
-                  (v === "plan" && day ? "&day=" + day : ""),
+              : "/nutrition?view=" + v + (v === "plan" && day ? "&day=" + day : ""),
           );
           setTab(v);
           setSuggestion(null);
         }}
       />
+      {coaching && tab !== "body" && (
+        <div className="nut-row coaching-entry">
+          <span>{tab === "plan" ? "My personal plan" : "My diary"}</span>
+          <Link href={"/coaching/meals" + (day ? "?day=" + day : "")} prefetch={false} className="nut-action">
+            Plan for a trainee →
+          </Link>
+        </div>
+      )}
       {tab === "calories" ? (
         <Calories
           key={day}
@@ -85,12 +86,10 @@ export default function NutritionView({
         />
       ) : tab === "plan" ? (
         <WeekPlanner
-          people={people}
-          link={planner}
           initialDay={day}
-          choose={(id, date) => {
-            setPlanner(id);
-            if (!id) setDay(date);
+          choose={(date) => {
+            setDay(date);
+            window.history.replaceState(null, "", "/nutrition?view=plan&day=" + date);
           }}
           diary={(date) => {
             window.scrollTo(0, 0);

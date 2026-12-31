@@ -44,6 +44,7 @@ export default async function TraineePage({ params, searchParams }: Props) {
         <Link href="/coaching" className={s.small}>
           <ArrowLeft size={17} /> All trainees
         </Link>
+        <Link className="nut-action" prefetch={false} href={"/coaching/meals?link="+link}>Meal plan</Link>
         <RefreshButton />
       </div>
       <header className={s.profile}>

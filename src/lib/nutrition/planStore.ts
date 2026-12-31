@@ -33,6 +33,7 @@ export function toEntry(row: PlannedMeal, items?: Food[], link?: string): PlanEn
       ? { name: items.map((i) => i.name).join(", "), calories: sumCalories(items) }
       : undefined,
     fromCoach: !!row.coachLink,
+    assignedHere: !!link&&row.coachLink===link,
     canEdit: !logged && (!link || row.coachLink === link),
   };
 }
@@ -93,7 +94,7 @@ export async function changeWeek(
     const next = shiftDay(start, 7);
     if (next.startsWith("+") || shiftDay(next, 6).startsWith("+"))
       throw new PlanError("Select an earlier week.");
-    const rows = await db.plannedMeal.findMany({ where: { userId, day: bounds(start) } });
+    const rows = await db.plannedMeal.findMany({ where: { userId, day: bounds(start),...(link?{coachLink:link}:{}) } });
     if (!rows.length) throw new PlanError("Plan a meal first.");
     if (await db.plannedMeal.findFirst({ where: { userId, day: bounds(next) }, select: { id: true } }))
       throw new PlanError("Next week already has a plan. Open it to add individual meals.");

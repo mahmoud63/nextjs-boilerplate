@@ -137,3 +137,5 @@
   .nutrition .heading-tools a,.energy .nut-row,.energy .nut-action {font-size:12px}
   .nutrition .nut-fields:not(.three) {grid-template-columns:1fr}
 }
+
+.coaching-entry { margin:0 0 16px; border-bottom:1px solid var(--line); font-size:14px; color:var(--fg-muted) }

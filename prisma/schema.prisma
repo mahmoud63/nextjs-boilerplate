@@ -26,6 +26,7 @@ model User {
   calorieTargets  CalorieTarget[]
   meals           Meal[]
   plannedMeals    PlannedMeal[]
+  mealTemplates   MealTemplate[]
   bodyReports     BodyReport[]
   trainingReview  TrainingReview?
   coachInvite     CoachInvite?
@@ -169,6 +170,28 @@ model CalorieTarget {
   calories   Int
 
   @@index([userId, day])
+}
+
+// Private library entries use weekdays (Monday = 0), never diary dates.
+type TemplateFood {
+  weekday  Int
+  category String
+  name     String
+  portion  String
+  calories Int
+  protein  Float?
+}
+
+model MealTemplate {
+  id       String         @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId  String         @db.ObjectId
+  owner    User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name     String
+  weekly   Boolean
+  items    TemplateFood[]
+  revision Int            @default(0)
+
+  @@index([ownerId])
 }
 
 // A logged plan uses the same _id in Meal. The diary copy is independent

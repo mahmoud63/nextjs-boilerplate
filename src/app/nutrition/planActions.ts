@@ -25,7 +25,7 @@ export async function mealWeek(request: unknown, change?: unknown) {
         { timeout: 20000 },
       );
       revalidatePath("/nutrition");
-      revalidatePath("/coaching", "layout");
+      if(link)revalidatePath("/coaching", "layout");
     }
     const userId = await plannerOwner(prisma, account.id, link);
     return { ok: true as const, data: await readWeek(userId, day, link) };

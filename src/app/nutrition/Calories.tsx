@@ -355,7 +355,7 @@ export default function Calories({
               : "No meals planned"}
           </span>
           <button className="nut-action" disabled={busy} onClick={() => planDay(day)}>
-            Plan week <ChevronRight size={15} />
+            Plan my week <ChevronRight size={15} />
           </button>
         </div>
         {categories

@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/app/actions";
@@ -70,6 +71,14 @@ export default async function CoachingPage() {
         )}
       </header>
       <Refresh />
+      <div className={styles.mealLinks}>
+        <Link href="/coaching/meals" prefetch={false}>
+          <CalendarDays size={19} /> Trainee meal plans
+        </Link>
+        <Link href="/coaching/meals?view=library" prefetch={false}>
+          <BookOpen size={19} /> Meal library
+        </Link>
+      </div>
       <div className={styles.columns} data-trainee={asTrainee || undefined}>
         <section>
           <Invite code={invite?.code ?? null} name={displayName(user)} />

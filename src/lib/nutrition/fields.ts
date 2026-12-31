@@ -143,7 +143,7 @@ export type Diary = {
   singleDay: boolean;
   days: { day: string; target: number | null; total: number; count: number }[];
 };
-export const sumCalories = (items: Food[]) => items.reduce((sum, item) => sum + item.calories, 0);
+export const sumCalories = (items: readonly Pick<Food,"calories">[]) => items.reduce((sum, item) => sum + item.calories, 0);
 export function shiftDay(day: string, offset: number) {
   const date = new Date(day + "T00:00:00Z");
   date.setUTCDate(date.getUTCDate() + offset);

@@ -196,8 +196,8 @@ export function Join() {
             meals, calorie targets and InBody measurements.
           </p>
           <p>
-            They can plan meals, add routines, start a new cycle and edit your calorie targets. Your meal notes, device
-            details and API key stay private.
+            They can plan meals, add routines, start a new cycle and edit your calorie targets. Your meal
+            notes, device details and API key stay private.
           </p>
           <p>You can have one coach at a time. Disconnect here to stop future access.</p>
           <div className={s.row}>
@@ -309,18 +309,28 @@ export function Roster({ people }: { people: Person[] }) {
       ) : (
         visible.map((t) =>
           t.active ? (
-            <Link key={t.link} href={"/coaching/" + t.link} prefetch={false} className={s.person}>
-              <span>{t.name.slice(0, 1).toUpperCase()}</span>
-              <div>
-                <strong>{t.name}</strong>
-                <p>{t.plan || "No active routine"}</p>
-              </div>
-              <div>
-                <p>{t.last || "Joined"}</p>
-                <strong>{dayLabel(t.date, { month: "short", day: "numeric" })}</strong>
-              </div>
-              <ArrowUpRight size={19} />
-            </Link>
+            <div className={s.member} key={t.link}>
+              <Link href={"/coaching/" + t.link} prefetch={false} className={s.person}>
+                <span>{t.name.slice(0, 1).toUpperCase()}</span>
+                <div>
+                  <strong>{t.name}</strong>
+                  <p>{t.plan || "No active routine"}</p>
+                </div>
+                <div>
+                  <p>{t.last || "Joined"}</p>
+                  <strong>{dayLabel(t.date, { month: "short", day: "numeric" })}</strong>
+                </div>
+                <ArrowUpRight size={19} />
+              </Link>
+              <Link
+                className="nut-action"
+                prefetch={false}
+                aria-label={"Meal plan for " + t.name}
+                href={"/coaching/meals?link=" + t.link}
+              >
+                Meal plan <ArrowUpRight size={15} />
+              </Link>
+            </div>
           ) : (
             <div className={s.stack} key={t.link}>
               <p>{t.name} · Inactive account</p>

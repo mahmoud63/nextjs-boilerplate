@@ -279,7 +279,7 @@ export async function Meals({ userId, name, day, connection }: Member & { day: s
               (log.singleDay ? " · One-day target" : "")
             : "No target set for this day"}
         </p>
-        <Link href={"/nutrition?view=plan&link="+connection.link+"&day="+day} className="nut-action">Plan meals for {name} <ArrowRight size={16}/></Link>
+        <Link href={"/coaching/meals?link="+connection.link+"&day="+day} className="nut-action">Plan meals for {name} <ArrowRight size={16}/></Link>
         <div className={s.week}>
           {log.days.map((d) => (
             <Link
